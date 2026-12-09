@@ -89,7 +89,7 @@ public class UtilLogErr
     *           is the trace settings flag. If <CODE>null</CODE>, the value is taken from the
     *           <CODE>COM_MR_APPS_TRACE</CODE> environment variable.
     */
-   public UtilLogErr(String sErrorLogFileName, String sFileEncoding, String sTraceSettings)
+   public UtilLogErr(String sErrorLogFileName, String sFileEncoding, String sTraceSettings, boolean logfileIsActive)
    {
       m_bwLogfileIsActive = false;
       m_bwLogfile = null;
@@ -218,7 +218,7 @@ public class UtilLogErr
                OutputStreamWriter osw = new OutputStreamWriter(FOStream, sFileEncoding);
                m_bwLogfile = new BufferedWriter(osw);
                m_sErrorLogFileName = sErrorLogFileName;
-               m_bwLogfileIsActive = true;
+               m_bwLogfileIsActive = logfileIsActive;
             }
          }
          catch (IOException e)
@@ -240,7 +240,7 @@ public class UtilLogErr
       {
          // "..._JUnit.testlog" is the log file extension for the JUnit test cases. 
          // Don't output info for test cases, because it causes differences to the references 
-         LoggingInfo("Log file name=" + sErrorLogFileName + "< [" + m_sFileEncoding + "]");
+         LoggingInfo("Log file name=" + sErrorLogFileName + "< [" + m_sFileEncoding + "] - Logging " + ((m_bwLogfileIsActive) ? "enabled" : "disabled"));
       }
    }
 
@@ -445,7 +445,7 @@ public class UtilLogErr
       {
          if (false == isActive)
          {
-            LoggingInfo("Deactivate output in log file!");
+            LoggingInfo("Log file output disabled!");
             m_bwLogfileIsActive = isActive;
          }
       }
@@ -453,7 +453,7 @@ public class UtilLogErr
       {
          if (true == isActive)
          {
-            LoggingInfo("Activate output in log file!");
+            LoggingInfo("Log file output enabled!");
             m_bwLogfileIsActive = isActive;
          }
       }

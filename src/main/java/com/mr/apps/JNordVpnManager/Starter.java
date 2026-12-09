@@ -171,7 +171,7 @@ public class Starter extends JFrame
           */
          SwingUtilities.invokeLater(new Runnable() {
             public void run() {
-               _m_logError = new UtilLogErr(null, null, null);
+               _m_logError = new UtilLogErr(null, null, null, false);
                JCustomConsole consoleWindow = new JCustomConsole(args[1]);
                ImageIcon imageIcon = JResizedIcon.getIcon(JResizedIcon.IconUrls.ICON_APPLICATION, IconSize.MEDIUM);
                Image appImage = imageIcon.getImage();
@@ -193,7 +193,7 @@ public class Starter extends JFrame
          consoleBuilder.start();
 
          UtilLogErr.setConsoleOutput(true);
-         _m_logError = new UtilLogErr(UtilPrefs.getLogfileName(), null, null);
+         _m_logError = new UtilLogErr(UtilPrefs.getLogfileName(), null, null, (1 == UtilPrefs.isLogfileActive()));
          _m_logError.LoggingInfo("JNordVPN Manager launched...");
          
          if (System.getenv("COM_MR_APPS_DEBUG") != null)
@@ -1077,7 +1077,7 @@ public class Starter extends JFrame
    private static void install(String myHome)
    {
       // we run the jar from the snap installation
-      _m_logError = new UtilLogErr(null, null, null);
+      _m_logError = new UtilLogErr(null, null, null, false);
 
       // check if the local desktop file already exists (in the real home directory!)
       String targetFile = myHome + "/Desktop/JNordVpnManager_Java.desktop";

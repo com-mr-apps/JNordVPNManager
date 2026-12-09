@@ -585,6 +585,7 @@ public class UtilPrefs
    {
       Preferences prefsSettingsNode = Preferences.userRoot().node("com/mr/apps/JNordVpnManager/Settings");
       prefsSettingsNode.putInt("Logfile.Active", logfileActive);
+      Starter._m_logError.setLogFileActive((1 == logfileActive));
 
       return;
    }

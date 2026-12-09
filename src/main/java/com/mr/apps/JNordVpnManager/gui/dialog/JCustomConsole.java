@@ -278,16 +278,7 @@ public class JCustomConsole extends JFrame
          public void actionPerformed(ActionEvent e)
          {
             JCheckBox cb = (JCheckBox) e.getSource();
-            boolean logFileActive;
             if (cb.isSelected())
-            {
-               logFileActive = Starter._m_logError.setLogFileActive(true);
-            }
-            else
-            {
-               logFileActive = Starter._m_logError.setLogFileActive(false);
-            }
-            if (logFileActive)
             {
                UtilPrefs.setLogfileActive(1);
             }
