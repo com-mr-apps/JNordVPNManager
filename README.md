@@ -64,6 +64,7 @@ To deinstall type:
 ### NordVPN backend (prerequisite!)
 * [Installing and Using NordVPN on Linux](https://support.nordvpn.com/hc/en-us/articles/20196094470929-Installing-NordVPN-on-Linux-distributions)
 * [Sign up and choose a plan (Affiliate link)](https://refer-nordvpn.com/ArNNOfynXcu)
+
 Beginning with JNordVPN Manager version 2026.11.2, NordVPN software version 6 is required.
 
 ### GeoTools
