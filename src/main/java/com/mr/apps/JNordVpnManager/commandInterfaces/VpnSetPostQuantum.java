@@ -14,6 +14,7 @@ import javax.swing.JCheckBox;
 import com.mr.apps.JNordVpnManager.Starter;
 import com.mr.apps.JNordVpnManager.commandInterfaces.base.Command;
 import com.mr.apps.JNordVpnManager.commandInterfaces.base.CommandInterface;
+import com.mr.apps.JNordVpnManager.nordvpn.NvpnSettingsData;
 import com.mr.apps.JNordVpnManager.utils.String.StringFormat;
 
 /**
@@ -53,7 +54,7 @@ public class VpnSetPostQuantum implements CommandInterface
          {
             // The feature is not compatible with a dedicated IP, Meshnet, and OpenVPN/NORDWHISPER.
             if ((true == Starter.getCurrentAccountData(false).isVpnDedicatedIdIsActive()) ||
-                (false == Starter.getCurrentSettingsData().getTechnology(false).equals("NORDLYNX")) ||
+                (false == Starter.getCurrentSettingsData().getTechnology(false).equals(NvpnSettingsData.SETTINGS_OPT_NORDLYNX)) ||
                 (true == StringFormat.string2boolean(Starter.getCurrentSettingsData().getMeshnet(false))))
             {
                cmd.setStatusUI(Command.DISABLED_STATUS_KEY);
