@@ -626,7 +626,7 @@ public class GuiMenuBar
                   }
                   else
                   {
-                     GuiMenuBar.menuItemServerSelectedCB(m_recentServerIdList.get(nn));
+                     GuiMenuBar.menuItemServerSelectedCB(null, m_recentServerIdList.get(nn));
                   }
                }
            });
@@ -713,7 +713,7 @@ public class GuiMenuBar
     * @param loc
     *           is the selected menu item (== Location)
     */
-   public static void menuItemServerSelectedCB(CurrentLocation loc)
+   public static void menuItemServerSelectedCB(ActionEvent e, CurrentLocation loc)
    {
       Starter._m_logError.TraceDebug("Selected Recent Server: " + loc.getToolTip());
 
