@@ -11,7 +11,6 @@ package com.mr.apps.JNordVpnManager.commandInterfaces;
 import java.awt.event.ActionEvent;
 
 import javax.swing.JCheckBox;
-
 import com.mr.apps.JNordVpnManager.Starter;
 import com.mr.apps.JNordVpnManager.commandInterfaces.base.Command;
 import com.mr.apps.JNordVpnManager.commandInterfaces.base.CommandInterface;
@@ -19,13 +18,13 @@ import com.mr.apps.JNordVpnManager.nordvpn.NvpnSettingsData;
 import com.mr.apps.JNordVpnManager.utils.String.StringFormat;
 
 /**
- * Command VPN Settings - Virtual-Location
+ * Command VPN Settings - Encrypted Client Hello (ECH)
  */
-public class VpnSetVirtualLocation implements CommandInterface
+public class VpnSetEch implements CommandInterface
 {
    public static Object get()
    {
-      return (StringFormat.string2boolean(Starter.getCurrentSettingsData().getVirtualLocation(false)));
+      return (StringFormat.string2boolean(Starter.getCurrentSettingsData().getEch(false)));
    }
 
    public static boolean execute(ActionEvent e)
@@ -35,14 +34,13 @@ public class VpnSetVirtualLocation implements CommandInterface
       {
          if (cb.isSelected())
          {
-            Starter.getCurrentSettingsData().setVirtualLocation("true", false);
+            Starter.getCurrentSettingsData().setEch("true", false);
          }
          else
          {
-            Starter.getCurrentSettingsData().setVirtualLocation("false", false);
+            Starter.getCurrentSettingsData().setEch("false", false);
          }
-         Starter.updateFilterTreeCB(false);
-         if (NvpnSettingsData.reconnectRequired()) Starter.updateCurrentServer(); // tbd.. see setVirtualLocation()..
+         Starter.updateStatusLine();
       }
       return true;
    }
@@ -52,11 +50,15 @@ public class VpnSetVirtualLocation implements CommandInterface
       JCheckBox cb = (JCheckBox)cmd.getComponent();
       if (null != cb)
       {
-         if (null != cb)
+         if (false == Starter.getCurrentSettingsData().getTechnology(false).equals(NvpnSettingsData.SETTINGS_OPT_NORDWHISPER)) 
+         {
+            cmd.setStatusUI(Command.DISABLED_STATUS_KEY);
+         }
+         else
          {
             cmd.setStatusUI(((true == (boolean)get()) ? "TRUE" : "FALSE"));
-            cmd.updateCommandGadgetUI();
          }
+         cmd.updateCommandGadgetUI();
       }
       return true;
    }

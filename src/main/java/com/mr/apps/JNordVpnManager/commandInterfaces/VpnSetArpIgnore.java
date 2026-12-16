@@ -11,19 +11,20 @@ package com.mr.apps.JNordVpnManager.commandInterfaces;
 import java.awt.event.ActionEvent;
 
 import javax.swing.JCheckBox;
+
 import com.mr.apps.JNordVpnManager.Starter;
 import com.mr.apps.JNordVpnManager.commandInterfaces.base.Command;
 import com.mr.apps.JNordVpnManager.commandInterfaces.base.CommandInterface;
 import com.mr.apps.JNordVpnManager.utils.String.StringFormat;
 
 /**
- * Command VPN Settings - Obfuscate
+ * Command VPN Settings - ARP Ignore
  */
-public class VpnSetObfuscate implements CommandInterface
+public class VpnSetArpIgnore implements CommandInterface
 {
    public static Object get()
    {
-      return (StringFormat.string2boolean(Starter.getCurrentSettingsData().getObfuscate(false)));
+      return (StringFormat.string2boolean(Starter.getCurrentSettingsData().getArpIgnore(false)));
    }
 
    public static boolean execute(ActionEvent e)
@@ -33,14 +34,12 @@ public class VpnSetObfuscate implements CommandInterface
       {
          if (cb.isSelected())
          {
-            Starter.getCurrentSettingsData().setObfuscate("true", false);
+            Starter.getCurrentSettingsData().setArpIgnore("true", false);
          }
          else
          {
-            Starter.getCurrentSettingsData().setObfuscate("false", false);
+            Starter.getCurrentSettingsData().setArpIgnore("false", false);
          }
-         Starter.updateStatusLine();
-         Starter.setTreeFilterGroup();
       }
       return true;
    }
@@ -50,15 +49,11 @@ public class VpnSetObfuscate implements CommandInterface
       JCheckBox cb = (JCheckBox)cmd.getComponent();
       if (null != cb)
       {
-         if (false == Starter.getCurrentSettingsData().getTechnology(false).equals("OPENVPN")) 
-         {
-            cmd.setStatusUI(Command.DISABLED_STATUS_KEY);
-         }
-         else
+         if (null != cb)
          {
             cmd.setStatusUI(((true == (boolean)get()) ? "TRUE" : "FALSE"));
+            cmd.updateCommandGadgetUI();
          }
-         cmd.updateCommandGadgetUI();
       }
       return true;
    }

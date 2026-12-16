@@ -529,6 +529,12 @@ public class Starter extends JFrame
       }
       _m_logError.TraceIni("NordVPN version=" + m_nordvpnVersion + ".");
 
+      if (isVersion5())
+      {
+         _m_logError.LoggingAbend(10998, "NordVPN Version error",
+               "NordVPN Version 6 or greater required to run the application! Terminating...");
+      }
+
       //-------------------------------------------------------------------------------
       // Status bar Panel
       //-------------------------------------------------------------------------------
@@ -556,28 +562,20 @@ public class Starter extends JFrame
          if (bConnected)
          {
             // we don't have information about the correct group for an already connected server, so we cannot set the current group for sure
-            // only for obfuscated we can assume, that the selected group may be obfuscated..
             // !!! The GUI can confuse, because the displayed legacy group (filter) may not be correct for the current connection!
-            // !!! OK only, after [re]connection in the GUI -> check status line text message 
-
-            if (Starter.isVersion5())
-            {
-               // check settings for obfuscated and correct the server tree legacy group filter
-               NordVPNEnumGroups currentGroup = NordVPNEnumGroups.get(UtilPrefs.getRecentServerGroup());
-               boolean bObfuscate = StringFormat.string2boolean(m_nvpnSettingsData.getObfuscate(false));
-               if (bObfuscate && (false == currentGroup.equals(NordVPNEnumGroups.Obfuscated)))
-               {
-                  // we can switch to legacy group obfuscated
-                  UtilPrefs.setRecentServerGroup(NordVPNEnumGroups.Obfuscated.getId());
-                  // NvpnGroups.setCurrentGroup(NordVPNEnumGroups.Obfuscated); ! not sure, if settings were changed w/o reconnect before GUI start
-               }
-            }
             _m_logError.TraceIni("Existing connection to server: " + m_nvpnStatusData.getServer());
             _m_logError.TraceDebug("GUI doesn't has information about the legacy_group until a [re]connection in the application!");
          }
 
-         // initialize current region from (corrected) User Preferences
-         NvpnGroups.setCurrentFilterGroup(NordVPNEnumGroups.get(UtilPrefs.getRecentServerGroup()));
+         NordVPNEnumGroups currentGroup = NordVPNEnumGroups.get(UtilPrefs.getRecentServerGroup());
+         if (true == currentGroup.equals(NordVPNEnumGroups.Obfuscated))
+         {
+            // in V6 Obfuscated is Protocol NORDWHISPER - may happen for switch from V5 -> V6
+            currentGroup = NordVPNEnumGroups.Standard_VPN_Servers;
+         }
+
+         // initialize current group with (corrected) group
+         NvpnGroups.setCurrentFilterGroup(currentGroup);
 
          // initialize current region from User Preferences
          NvpnGroups.setCurrentFilterRegion(NordVPNEnumGroups.get(UtilPrefs.getRecentServerRegion()));
@@ -766,8 +764,18 @@ public class Starter extends JFrame
          {
             // get (optional) connection data from preferences 'server@country,group,technology,protocol' for static locations
             iLegacyGroup = Integer.valueOf(saParts[1]);
-            sVpnTechnology = saParts[2];
-            sVpnProtocol = saParts[3];
+            if (iLegacyGroup == NordVPNEnumGroups.Obfuscated.getId())
+            {
+               // MR20261213: in V6 Group Obfuscated changed to Protocol NORDWHISPER
+               iLegacyGroup = NordVPNEnumGroups.Standard_VPN_Servers.getId();
+               sVpnTechnology = NvpnSettingsData.SETTINGS_OPT_NORDWHISPER;
+               sVpnProtocol = NvpnSettingsData.SETTINGS_OPT_WEBTUNNEL;
+            }
+            else
+            {
+               sVpnTechnology = saParts[2];
+               sVpnProtocol = saParts[3];
+            }
          }
       }
       else
@@ -792,6 +800,13 @@ public class Starter extends JFrame
          iLegacyGroup = m_currentServer.getLegacyGroup();
          sVpnTechnology = m_currentServer.getVpnTechnology();
          sVpnProtocol = m_currentServer.getVpnProtocol();
+      }
+
+      if (sVpnTechnology.equals(NvpnSettingsData.SETTINGS_OPT_NORDWHISPER))
+      {
+         // correct data inconsistency for outdated data
+         sVpnProtocol = NvpnSettingsData.SETTINGS_OPT_WEBTUNNEL;
+         ret_loc.setVpnProtocol(NvpnSettingsData.SETTINGS_OPT_WEBTUNNEL);
       }
 
       if (bStatic)
@@ -1060,7 +1075,7 @@ public class Starter extends JFrame
 
    public static boolean isVersion5()
    {
-      return m_nordvpnVersion.startsWith("5") || m_nordvpnVersion.startsWith("4");
+      return (m_nordvpnVersion.startsWith("5") || m_nordvpnVersion.startsWith("4")) && (!m_nordvpnVersion.equals("n/a"));
    }
 
    private static String checkSnapRunMode()

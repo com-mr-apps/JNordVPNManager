@@ -37,7 +37,6 @@ public class NvpnCommands {
    private static final String ARG_SET              = "set";
    private static final String OPT_DEFAULTS         = "defaults";
    private static final String OPT_AUTOCONNECT      = "autoconnect";
-   private static final String OPT_TPLITE           = "tplite";
    private static final String OPT_PROTECTION       = "protection";
    private static final String OPT_DNS              = "dns";
    private static final String OPT_FIREWALL         = "firewall";
@@ -47,12 +46,12 @@ public class NvpnCommands {
    private static final String OPT_ANALYTICS        = "analytics";
    private static final String OPT_KILLSWITCH       = "killswitch";
    private static final String OPT_NOTIFY           = "notify";
-   private static final String OPT_OBFUSCATE        = "obfuscate";
+   private static final String OPT_ECH              = "ech";
    private static final String OPT_TRAY             = "tray";
    private static final String OPT_TECHNOLOGY       = "technology";
    private static final String OPT_MESHNET          = "meshnet";
    private static final String OPT_LAN_DISCOVERY    = "lan-discovery";
-   private static final String OPT_VIRTUAL_LOCATION = "virtual-location";
+   private static final String OPT_ARP_IGNORE = "virtual-location";
    private static final String OPT_POST_QUANTUM     = "post-quantum";
    private static final String OPT_PROTOCOL         = "protocol";
 
@@ -162,17 +161,8 @@ public class NvpnCommands {
    public static String tpliteSettings(boolean value)
    {
       String status = null;
-      if (Starter.isVersion5())
-      {
-         // TODO: Cleanup old NordVPN Version
-         status = UtilSystem.runCommand(CMD_NORDVPN, ARG_SET, OPT_TPLITE, ((value) ? VAL_ENABLED : VAL_DISABLED));
-      }
-      else
-      {
-         // MR202610: New in NordVPN 6.0
-         status = UtilSystem.runCommand(CMD_NORDVPN, ARG_SET, OPT_PROTECTION, ((value) ? VAL_ENABLED : VAL_DISABLED));
-      }
-      
+      status = UtilSystem.runCommand(CMD_NORDVPN, ARG_SET, OPT_PROTECTION, ((value) ? VAL_ENABLED : VAL_DISABLED));
+       
       return status;
    }
 
@@ -289,13 +279,13 @@ public class NvpnCommands {
 
    /**
     * Set nordvpn settings
-    * @return the return of nordvpn set obfuscate value
+    * @return the return of nordvpn set ech value
     */
-   public static String obfuscateSettings(boolean value)
+   public static String echSettings(boolean value)
    {
       String status = null;
       
-      status = UtilSystem.runCommand(CMD_NORDVPN, ARG_SET, OPT_OBFUSCATE, ((value) ? VAL_ENABLED : VAL_DISABLED));
+      status = UtilSystem.runCommand(CMD_NORDVPN, ARG_SET, OPT_ECH, ((value) ? VAL_ENABLED : VAL_DISABLED));
       
       return status;
    }
@@ -341,13 +331,13 @@ public class NvpnCommands {
 
    /**
     * Set nordvpn settings
-    * @return the return of nordvpn set virtual-location value
+    * @return the return of nordvpn set arp-ignore value
     */
-   public static String virtualLocationSettings(boolean value)
+   public static String arpIgnoreSettings(boolean value)
    {
       String status = null;
       
-      status = UtilSystem.runCommand(CMD_NORDVPN, ARG_SET, OPT_VIRTUAL_LOCATION, ((value) ? VAL_ENABLED : VAL_DISABLED));
+      status = UtilSystem.runCommand(CMD_NORDVPN, ARG_SET, OPT_ARP_IGNORE, ((value) ? VAL_ENABLED : VAL_DISABLED));
       
       return status;
    }
@@ -479,37 +469,21 @@ public class NvpnCommands {
       String serverHostName = "";
       int cityId = -1;
       NordVPNEnumGroups currentGroup = NvpnGroups.getCurrentFilterGroup();
-      if (false == Starter.isVersion5() && currentGroup.equals(NordVPNEnumGroups.P2P))
+      if (currentGroup.equals(NordVPNEnumGroups.P2P))
       {
          // MR20261021: P2P replaced by Standard in v6.0.1
          currentGroup = NordVPNEnumGroups.Standard_VPN_Servers;
       }
 
-      boolean bObfuscate = Starter.isVersion5() ? currentGroup.equals(NordVPNEnumGroups.Obfuscated) : false;
-
       if (null != loc)
       {
-         Starter._m_logError.LoggingInfo("Connect to Server: " + loc.toString() + (Starter.isVersion5() ? (" / Obfuscate=" + bObfuscate) : (" / Legacy Group=" + currentGroup)));
-         // validate group/VPN settings for the connection
-         NvpnSettingsData csd = Starter.getCurrentSettingsData();
-         boolean rc = csd.checkForConnection(loc);
-         if (false == rc)
-         {
-            // Required settings changes refused
-            // ! Connection to the selected server connection cannot established with the current NordVPN settings
-            status = "The selected Server location '" + loc.getServerKey() + "' does not support the current settings.";
-            Starter._m_logError.LoggingWarning(90500,
-                  "Settings Mismatch",
-                  status);
-            return null;
-         }
+         Starter._m_logError.LoggingInfo("Connect to Server: " + loc.toString() + " / Legacy Group=" + currentGroup);
 
          // get the connection data from the location object
          cityId = loc.getCityId();
          serverHostName = loc.getServerNordVPN();
          currentGroup = NordVPNEnumGroups.get(loc.getLegacyGroup());
-         bObfuscate = Starter.isVersion5() ? currentGroup.equals(NordVPNEnumGroups.Obfuscated) : false;
-         if (false == Starter.isVersion5() && currentGroup.equals(NordVPNEnumGroups.P2P))
+         if (currentGroup.equals(NordVPNEnumGroups.P2P))
          {
             // MR20261021: P2P replaced by Standard in v6.0.1
             currentGroup = NordVPNEnumGroups.Standard_VPN_Servers;
@@ -526,16 +500,7 @@ public class NvpnCommands {
       if (cityId == -1)
       {
          // Quick Connect
-         if (bObfuscate)
-         {
-            // if 'obfuscate' is set (only for OPENVPN), group attribute is not allowed - in that case, connect without group
-            status = UtilSystem.runCommand(CMD_NORDVPN, ARG_CONNECT);
-         }
-         else
-         {
-            // ..with group
-            status = UtilSystem.runCommand(CMD_NORDVPN, ARG_CONNECT, OPT_GROUP, currentGroup.name());
-         }
+         status = UtilSystem.runCommand(CMD_NORDVPN, ARG_CONNECT, OPT_GROUP, currentGroup.name());
       }
       else if (cityId == 2)
       {
@@ -545,15 +510,7 @@ public class NvpnCommands {
       else if (cityId == 0)
       {
          // with country only (with valid loc)
-         if (bObfuscate)
-         {
-            status = UtilSystem.runCommand(CMD_NORDVPN, ARG_CONNECT, serverHostName);
-         }
-         else
-         {
-            // ... add legacy group
-            status = UtilSystem.runCommand(CMD_NORDVPN, ARG_CONNECT, OPT_GROUP, currentGroup.name(), serverHostName);
-         }
+         status = UtilSystem.runCommand(CMD_NORDVPN, ARG_CONNECT, OPT_GROUP, currentGroup.name(), serverHostName);
       }
       else // cityId == 1 or >1
       {
@@ -562,29 +519,13 @@ public class NvpnCommands {
          // if 'obfuscate' is set (only for OPENVPN), group attribute is not allowed - in that case, the variable 'legacyGroup' is set to ""
          if (loc.hasGroup(currentGroup))
          {
-            if (bObfuscate)
-            {
-               status = UtilSystem.runCommand(CMD_NORDVPN, ARG_CONNECT, serverHostName);
-            }
-            else
-            {
-               status = UtilSystem.runCommand(CMD_NORDVPN, ARG_CONNECT, OPT_GROUP, currentGroup.name(), serverHostName);
-            }
+            status = UtilSystem.runCommand(CMD_NORDVPN, ARG_CONNECT, OPT_GROUP, currentGroup.name(), serverHostName);
          }
          else
          {
-            if (bObfuscate)
-            {
-               UtilSystem.setLastError(UtilSystem.joinCommand(CMD_NORDVPN, ARG_CONNECT, serverHostName) +
-                     "\nServer '" + loc.getCountryName() + "/" + loc.getCityName() + "' [" + serverHostName + "] does not support group: " + currentGroup.name() +
-                     "\nPlease check legacy group setting and reconnect or change the server.", -1);
-            }
-            else
-            {
-               UtilSystem.setLastError(UtilSystem.joinCommand(CMD_NORDVPN, ARG_CONNECT, OPT_GROUP, currentGroup.name(), serverHostName) +
-                     "\nServer '" + loc.getCountryName() + "/" + loc.getCityName() + "' [" + serverHostName + "] does not support group: " + currentGroup.name() +
-                     "\nPlease check legacy group setting and reconnect or change the server.", -1);
-            }
+            UtilSystem.setLastError(UtilSystem.joinCommand(CMD_NORDVPN, ARG_CONNECT, OPT_GROUP, currentGroup.name(), serverHostName) +
+                  "\nServer '" + loc.getCountryName() + "/" + loc.getCityName() + "' [" + serverHostName + "] does not support group: " + currentGroup.name() +
+                  "\nPlease check legacy group setting and reconnect or change the server.", -1);
          }
       }
       if (false == UtilSystem.isLastError())

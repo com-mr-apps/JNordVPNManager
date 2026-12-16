@@ -94,21 +94,13 @@ public class NvpnStatusData
       setIp(values.get("IP"));
       setCountry(values.get("Country"));
       setCity(values.get("City"));
-      if (true == Starter.isVersion5())
-      {
-         setTechnology(values.get("Current technology"));
-         setProtocol(values.get("Current protocol"));
-      }
-      else
-      {
-         setGroup(values.get("Group"));
-         String value = values.get("Protocol");
-         String[] saStrings = value.split(" ");
-         this.m_technology = saStrings[0];
-         this.m_protocol = (saStrings.length > 1 ) ? saStrings[1].substring(1, 4) : null;
-         if (this.m_technology.equalsIgnoreCase(NvpnSettingsData.SETTINGS_OPT_NORDWHISPER)) this.m_protocol = NvpnSettingsData.SETTINGS_OPT_WEBTUNNEL;
-         if (this.m_technology.equalsIgnoreCase(NvpnSettingsData.SETTINGS_OPT_NORDLYNX)) this.m_protocol = NvpnSettingsData.SETTINGS_OPT_UDP;
-      }
+      setGroup(values.get("Group"));
+      String value = values.get("Protocol");
+      String[] saStrings = value.split(" ");
+      this.m_technology = saStrings[0];
+      this.m_protocol = (saStrings.length > 1 ) ? saStrings[1].substring(1, 4) : null;
+      if (this.m_technology.equalsIgnoreCase(NvpnSettingsData.SETTINGS_OPT_NORDWHISPER)) this.m_protocol = NvpnSettingsData.SETTINGS_OPT_WEBTUNNEL;
+      if (this.m_technology.equalsIgnoreCase(NvpnSettingsData.SETTINGS_OPT_NORDLYNX)) this.m_protocol = NvpnSettingsData.SETTINGS_OPT_UDP;
       setPostQuantum(values.get("Post-quantum VPN"));
       setTransfer(values.get("Transfer"));
       setUptime(values.get("Uptime"));
