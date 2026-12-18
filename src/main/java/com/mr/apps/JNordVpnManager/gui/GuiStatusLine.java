@@ -28,14 +28,12 @@ import com.mr.apps.JNordVpnManager.geotools.UtilMapGeneration;
 import com.mr.apps.JNordVpnManager.gui.connectLine.GuiCommandsToolBar;
 import com.mr.apps.JNordVpnManager.gui.connectLine.JPanelConnectTimer;
 import com.mr.apps.JNordVpnManager.gui.dialog.JModalDialog;
-import com.mr.apps.JNordVpnManager.nordvpn.NvpnGroups.NordVPNEnumGroups;
 import com.mr.apps.JNordVpnManager.nordvpn.NvpnSettingsData;
 import com.mr.apps.JNordVpnManager.nordvpn.NvpnStatusData;
 import com.mr.apps.JNordVpnManager.gui.components.JResizedIcon;
 import com.mr.apps.JNordVpnManager.gui.components.JResizedIcon.IconSize;
 import com.mr.apps.JNordVpnManager.gui.components.JResizedIcon.IconUrls;
 import com.mr.apps.JNordVpnManager.utils.UtilPrefs;
-import com.mr.apps.JNordVpnManager.utils.String.StringFormat;
 
 /**
  * GUI Status Line<p>
@@ -220,7 +218,7 @@ public class GuiStatusLine
             sPrefix = "[Changed Settings] ";
          }
 
-         if (false == settingsData.getTechnology(false).equals(statusData.getTechnology()))
+         if (false == settingsData.getTechnology(false).equalsIgnoreCase(statusData.getTechnology()))
          {
             // reconnect required - settings technology <> current technology
             iconId = 4;
@@ -230,10 +228,10 @@ public class GuiStatusLine
             sPrefix = "[Technology mismatch] ";
          }
 
-         if (true == settingsData.getTechnology(false).equals("OPENVPN"))
+         if (true == settingsData.getTechnology(false).equalsIgnoreCase(NvpnSettingsData.SETTINGS_OPT_OPENVPN))
          {
             // .. in case of OPENVPN
-            if (false == settingsData.getProtocol(false).equals(statusData.getProtocol()))
+            if (false == settingsData.getProtocol(false).equalsIgnoreCase(statusData.getProtocol()))
             {
                // reconnect required - settings OPENVPN protocol <> current OPENVPN protocol
                iconId = 4;
@@ -241,14 +239,6 @@ public class GuiStatusLine
                sLongMsg = "The current server connection uses '" + statusData.getProtocol() + "' but NordVPN settings are set to '" + settingsData.getProtocol(false) + "'.\n" +
                           "Please verify the settings for the current connection, on mismatch try a reconnect or connect to a server that supports the settings.";
                sPrefix = "[Protocol mismatch] ";
-            }
-            else if ((StringFormat.string2boolean(settingsData.getObfuscate(false)) == true) && (false == ret_loc.hasGroup(NordVPNEnumGroups.Obfuscated)))
-            {
-               // reconnect required - current server does not support obfuscated
-               iconId = 4;
-               sShortMsg = "Server Connection Settings Mismatch";
-               sLongMsg = "The current server does not support obfuscation. Please manually reconnect to a server that supports obfuscation or disable NordVPN Obfuscation.";
-               sPrefix = "[No obfuscation] ";
             }
          }
          if (null != sShortMsg)

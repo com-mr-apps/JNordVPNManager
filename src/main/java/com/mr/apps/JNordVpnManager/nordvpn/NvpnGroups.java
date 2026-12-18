@@ -145,11 +145,8 @@ public class NvpnGroups
 
    public static void setCurrentFilterGroup(NordVPNEnumGroups currentGroup)
    {
-      if (false == Starter.isVersion5())
-      {
-         // MR20261021: Version 6 - P2P equals to Standard VPN Servers 
-         if (currentGroup.equals(NordVPNEnumGroups.P2P)) currentGroup = NordVPNEnumGroups.Standard_VPN_Servers;
-      }
+      // MR20261021: Version 6 - P2P deprecated -> equals to Standard VPN Servers 
+      if (currentGroup.equals(NordVPNEnumGroups.P2P)) currentGroup = NordVPNEnumGroups.Standard_VPN_Servers;
 
       NvpnGroups.m_currentFilterGroup = currentGroup;
       Starter._m_logError.TraceDebug("Set current Group Filter to: " + currentGroup);

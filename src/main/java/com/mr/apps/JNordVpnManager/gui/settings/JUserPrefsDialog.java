@@ -23,6 +23,7 @@ import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JFileChooser;
 import javax.swing.JPanel;
+import javax.swing.JTabbedPane;
 import javax.swing.WindowConstants;
 import com.mr.apps.JNordVpnManager.Starter;
 import com.mr.apps.JNordVpnManager.gui.dialog.JModalDialog;
@@ -36,7 +37,7 @@ public class JUserPrefsDialog extends JDialog implements ActionListener
    private final static int    CANCEL_BUTTON    = 1;
 
    private String              m_result;
-   private JSettingsPanel      m_userPrefsPanel = null;
+   private JSettingsPanel      m_userPrefsPanel_General = null;
 
    /**
     * User Preferences Panel Layout definition.
@@ -78,7 +79,7 @@ public class JUserPrefsDialog extends JDialog implements ActionListener
             filedia.setDialogType(JFileChooser.OPEN_DIALOG);
             filedia.setCurrentDirectory(Starter.APPLICATION_DATA_ABS_PATH);
 //          filedia.setFileFilter(new FileNameExtensionFilter("Settings File [exp]", "exp"));
-            int ret = filedia.showOpenDialog(m_userPrefsPanel);
+            int ret = filedia.showOpenDialog(m_userPrefsPanel_General);
             if (ret == 0)
             {
                String file = filedia.getSelectedFile().getAbsolutePath();
@@ -87,7 +88,7 @@ public class JUserPrefsDialog extends JDialog implements ActionListener
                   HashMap<String, String> hm = UtilPrefs.importUserPreferences(file);
                   if (null != hm)
                   {
-                     m_userPrefsPanel.setAllSettingValues(hm);
+                     m_userPrefsPanel_General.setAllSettingValues(hm); // updates all field values
                      JModalDialog.showMessage("Import", "User Preferences imported successfully.");
                   }
                   else
@@ -111,7 +112,7 @@ public class JUserPrefsDialog extends JDialog implements ActionListener
             filedia.setDialogType(JFileChooser.SAVE_DIALOG);
             filedia.setCurrentDirectory(Starter.APPLICATION_DATA_ABS_PATH);  // TODO: seems not to work?
 //            filedia.setFileFilter(new FileNameExtensionFilter("Settings File [exp]", "exp"));
-            int ret = filedia.showSaveDialog(m_userPrefsPanel);
+            int ret = filedia.showSaveDialog(m_userPrefsPanel_General);
             if (ret == 0)
             {
                String file = filedia.getSelectedFile().getAbsolutePath();
@@ -121,7 +122,8 @@ public class JUserPrefsDialog extends JDialog implements ActionListener
                }
                if (file != null && !(file.equals("")))
                {
-                  boolean rc = UtilPrefs.exportUserPreferences(file, m_userPrefsPanel.getAllValues());
+                  HashMap<String,String> hm = m_userPrefsPanel_General.getAllValues(null);
+                  boolean rc = UtilPrefs.exportUserPreferences(file, hm);
                   if (rc)
                   {
                      JModalDialog.showMessage("Export", "User Preferences exported successfully.");
@@ -143,17 +145,28 @@ public class JUserPrefsDialog extends JDialog implements ActionListener
          public void actionPerformed(ActionEvent e)
          {
             // reset settings
-            m_userPrefsPanel.setAllSettingValues(null);
+            m_userPrefsPanel_General.setAllSettingValues(null); // updates all field values
          }
       });
       headerPanel.add(jbReset);
 
       getContentPane().add(headerPanel,BorderLayout.PAGE_START);
 
-      m_userPrefsPanel = new JSettingsPanel(title, settingsPanelFields, UtilPrefs.getUserPreferencesDataSet());
+      JTabbedPane jTabbedSettingsPane = new JTabbedPane();
+      m_userPrefsPanel_General = new JSettingsPanel(title, settingsPanelFields, UtilPrefs.getUserPreferencesDataSet(), UtilPrefs.PREFERENCES_GENERAL);
+      jTabbedSettingsPane.add(m_userPrefsPanel_General, UtilPrefs.PREFERENCES_GENERAL);
 
-      getContentPane().add(m_userPrefsPanel,BorderLayout.CENTER);
-       
+      JSettingsPanel userPrefsPanel_Debug = new JSettingsPanel(title, settingsPanelFields, UtilPrefs.getUserPreferencesDataSet(), UtilPrefs.PREFERENCES_DEBUG);
+      jTabbedSettingsPane.add(userPrefsPanel_Debug, UtilPrefs.PREFERENCES_DEBUG);
+
+      if (Starter.isAddOnAvailable("2026.11.1"))
+      {
+         JSettingsPanel userPrefsPanel_SE = new JSettingsPanel(title, settingsPanelFields, UtilPrefs.getUserPreferencesDataSet(), UtilPrefs.PREFERENCES_SE);
+         jTabbedSettingsPane.add(userPrefsPanel_SE, UtilPrefs.PREFERENCES_SE);
+      }
+
+      getContentPane().add(jTabbedSettingsPane, BorderLayout.CENTER);
+
       //Buttons
       JPanel buttonsPanel = new JPanel();
       buttonsPanel.setLayout(new FlowLayout(FlowLayout.CENTER));
@@ -209,7 +222,8 @@ public class JUserPrefsDialog extends JDialog implements ActionListener
             // Update User Preferences
             Starter.setWaitCursor();
             Starter.setCursorCanChange(false);
-            UtilPrefs.setUserPreferencesDataSet(m_userPrefsPanel.getAllValues());
+            HashMap<String,String> hm = m_userPrefsPanel_General.getAllValues(null);
+            UtilPrefs.setUserPreferencesDataSet(hm);
             Starter.setCursorCanChange(true);
             Starter.resetWaitCursor();
             break;

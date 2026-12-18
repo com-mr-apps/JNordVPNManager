@@ -42,6 +42,10 @@ import com.mr.apps.JNordVpnManager.gui.settings.JSettingsPanelField;
 public class UtilPrefs
 {
    public static final String  PREFRENCES_ADDON_NODE                    = "com/mr/apps/JNordVpnManager/Settings/AddOns";
+   
+   public static final String  PREFERENCES_GENERAL                      = "General";
+   public static final String  PREFERENCES_DEBUG                        = "Debug";
+   public static final String  PREFERENCES_SE                           = "SE";
 
    private static final String ACCOUNTREMINDER                          = "ACCOUNTREMINDER";
    private static final String AUTOCONNECTMODE                          = "AUTOCONNECTMODE";
@@ -70,6 +74,9 @@ public class UtilPrefs
    private static final String TIMER_DEFAULT_VALUE                      = "TIMER_DEFAULT_VALUE";
    private static final String COMMANDS_TOOLBAR                         = "COMMANDS_TOOLBAR";
    private static final String ALLOWLIST_DEACTIVATED                    = "ALLOWLIST_DEACTIVATED";
+
+   // Supporter Edition
+   private static final String SE_UI_THEME                              = "SE_UI_THEME";
 
    // internal used current states (not exported/imported)
    // private static final String COMPACTMODE = "COMPACTMODE";
@@ -112,6 +119,8 @@ public class UtilPrefs
    private static int          DEFAULT_PREF_SETTINGS_COMPACTMODE           = 0;
    private static String       DEFAULT_PREF_SETTINGS_MAINFRAME_POSITION    = "";
 
+   private static String       DEFAULT_SE_UI_THEME                         = "FlatMTArcDarkIJTheme";
+
    /**
     * Show the User Preferences Panel.
     * <p>
@@ -133,28 +142,31 @@ public class UtilPrefs
       Map<String, JSettingsPanelField> settingsPanelFieldsMap  = new HashMap<String, JSettingsPanelField>();
 
       // panel fields - editable by the user
-      settingsPanelFieldsMap.put(ACCOUNTREMINDER, new JSettingsPanelField("Account Expiration Warning Days", "N[1,90,1]", -1, 2, StringFormat.int2String(DEFAULT_PREF_SETTINGS_ACCOUNTREMINDER, "#")));
-      settingsPanelFieldsMap.put(ADDON_PATH, new JSettingsPanelField("Addons", "T", -1, 20, DEFAULT_PREF_SETTINGS_ADDONS_PATH));
-      settingsPanelFieldsMap.put(AUTOCONNECTMODE, new JSettingsPanelField("Auto Connect on Program Start", "B", KeyEvent.VK_S, 1, StringFormat.int2String(DEFAULT_PREF_SETTINGS_AUTOCONNECTMODE, "#")));
-      settingsPanelFieldsMap.put(AUTODISCONNECTMODE, new JSettingsPanelField("Auto Disconnect on Program Exit", "B", KeyEvent.VK_E, 1, StringFormat.int2String(DEFAULT_PREF_SETTINGS_AUTODISCONNECTMODE, "#")));
-      settingsPanelFieldsMap.put(COMMAND_TIMEOUT, new JSettingsPanelField("Command Timeout (in seconds)", "N[5,99,1]", -1, 2, StringFormat.int2String(DEFAULT_PREF_SETTINGS_COMMAMD_TIMEOUT, "#")));
-      settingsPanelFieldsMap.put(CONSOLE_ACTIVE, new JSettingsPanelField("Open Console at Program Start", "B", -1, 1, StringFormat.int2String(DEFAULT_PREF_SETTINGS_CONSOLE_ACTIVE, "#")));
-      settingsPanelFieldsMap.put(LOGFILE_ACTIVE, new JSettingsPanelField("Write to Logfile", "B", KeyEvent.VK_W, 1, StringFormat.int2String(DEFAULT_PREF_SETTINGS_LOGFILE_ACTIVE, "#")));
-      settingsPanelFieldsMap.put(LOGFILE_NAME, new JSettingsPanelField("Logfile", "T", KeyEvent.VK_F, 20, DEFAULT_PREF_SETTINGS_LOGFILE_NAME));
-      settingsPanelFieldsMap.put(LOGFILE_TRACECMD, new JSettingsPanelField("Trace Command", "B", KeyEvent.VK_A, 1, StringFormat.int2String(DEFAULT_PREF_SETTINGS_TRACECMD, "#")));
-      settingsPanelFieldsMap.put(LOGFILE_TRACEDEBUG, new JSettingsPanelField("Trace Debug", "B", KeyEvent.VK_B, 1, StringFormat.int2String(DEFAULT_PREF_SETTINGS_TRACEDEBUG, "#")));
-      settingsPanelFieldsMap.put(LOGFILE_TRACEINIT, new JSettingsPanelField("Trace Init", "B", KeyEvent.VK_I, 1, StringFormat.int2String(DEFAULT_PREF_SETTINGS_TRACEINIT, "#")));
-      settingsPanelFieldsMap.put(MESSAGE_AUTOCLOSE, new JSettingsPanelField("Auto Close Messages (in seconds)", "N[-1,99,1]", -1, 2, StringFormat.int2String(DEFAULT_PREF_SETTINGS_MESSAGE_AUTOCLOSE, "#")));
-      settingsPanelFieldsMap.put(RECENTSERVER_CITY, new JSettingsPanelField("Recent Server", "T", KeyEvent.VK_S, 20, DEFAULT_PREF_RECENTSERVER_CITY));
-      settingsPanelFieldsMap.put(RECENTSERVER_COUNTRY, new JSettingsPanelField("Recent Country", "T", KeyEvent.VK_C, 20, DEFAULT_PREF_RECENTSERVER_COUNTRY));
-      settingsPanelFieldsMap.put(RECENTSERVER_LIST, new JSettingsPanelField("Recent Servers List", "T", -1, 20, DEFAULT_PREF_RECENTSERVER_LIST));
-      settingsPanelFieldsMap.put(RECENTSERVER_LIST_LENGTH, new JSettingsPanelField("Recent Servers List Size", "N[1,10,1]", -1, 2, StringFormat.int2String(DEFAULT_PREF_RECENTSERVER_LIST_LENGTH, "#")));
-      settingsPanelFieldsMap.put(URLCONNECTION_TIMEOUT, new JSettingsPanelField("URL Connection Timeout (in miliseconds)", "N[1000,99999,1000]", -1, 2, StringFormat.int2String(DEFAULT_PREF_SETTINGS_URLCONNECTION_TIMEOUT, "#")));
-      settingsPanelFieldsMap.put(SERVERLIST_AUTOUPDATE, new JSettingsPanelField("Auto Update Server Data on Program Start", "N[0,99,1]", KeyEvent.VK_U, 2, StringFormat.int2String(DEFAULT_PREF_SERVERLIST_AUTOUPDATE, "#")));
-      settingsPanelFieldsMap.put(SERVERLIST_DATA, new JSettingsPanelField("Server Data", "T", KeyEvent.VK_D, 20, DEFAULT_PREF_SERVERLIST_DATA));
-      settingsPanelFieldsMap.put(SERVERLIST_TIMESTAMP, new JSettingsPanelField("Sync. Data Timestamp", "T", KeyEvent.VK_T, 10, DEFAULT_PREF_SERVERLIST_TIMESTAMP));
-      settingsPanelFieldsMap.put(WORLDMAP_IMAGE, new JSettingsPanelField("Worldmap Image", "L[HYP,NE1]", -1, 1, DEFAULT_PREF_WORLDMAP_IMAGE));
-      settingsPanelFieldsMap.put(WORLDMAP_IMAGE_DISPLAY_MODE, new JSettingsPanelField("Worldmap Show", "C[OFF,RGB,GREY]", -1, 1, DEFAULT_PREF_WORLDMAP_IMAGE_DISPLAY_MODE));
+      settingsPanelFieldsMap.put(ACCOUNTREMINDER, new JSettingsPanelField("Account Expiration Warning Days", "N[1,90,1]", -1, 2, StringFormat.int2String(DEFAULT_PREF_SETTINGS_ACCOUNTREMINDER, "#"), PREFERENCES_GENERAL));
+      settingsPanelFieldsMap.put(ADDON_PATH, new JSettingsPanelField("Addons", "T", -1, 20, DEFAULT_PREF_SETTINGS_ADDONS_PATH, PREFERENCES_GENERAL));
+      settingsPanelFieldsMap.put(AUTOCONNECTMODE, new JSettingsPanelField("Auto Connect on Program Start", "B", KeyEvent.VK_S, 1, StringFormat.int2String(DEFAULT_PREF_SETTINGS_AUTOCONNECTMODE, "#"), PREFERENCES_GENERAL));
+      settingsPanelFieldsMap.put(AUTODISCONNECTMODE, new JSettingsPanelField("Auto Disconnect on Program Exit", "B", KeyEvent.VK_E, 1, StringFormat.int2String(DEFAULT_PREF_SETTINGS_AUTODISCONNECTMODE, "#"), PREFERENCES_GENERAL));
+      settingsPanelFieldsMap.put(COMMAND_TIMEOUT, new JSettingsPanelField("Command Timeout (in seconds)", "N[5,99,1]", -1, 2, StringFormat.int2String(DEFAULT_PREF_SETTINGS_COMMAMD_TIMEOUT, "#"), PREFERENCES_GENERAL));
+      settingsPanelFieldsMap.put(MESSAGE_AUTOCLOSE, new JSettingsPanelField("Auto Close Messages (in seconds)", "N[-1,99,1]", -1, 2, StringFormat.int2String(DEFAULT_PREF_SETTINGS_MESSAGE_AUTOCLOSE, "#"), PREFERENCES_GENERAL));
+      settingsPanelFieldsMap.put(RECENTSERVER_CITY, new JSettingsPanelField("Recent Server", "T", KeyEvent.VK_S, 20, DEFAULT_PREF_RECENTSERVER_CITY, PREFERENCES_GENERAL));
+      settingsPanelFieldsMap.put(RECENTSERVER_COUNTRY, new JSettingsPanelField("Recent Country", "T", KeyEvent.VK_C, 20, DEFAULT_PREF_RECENTSERVER_COUNTRY, PREFERENCES_GENERAL));
+      settingsPanelFieldsMap.put(RECENTSERVER_LIST, new JSettingsPanelField("Recent Servers List", "T", -1, 20, DEFAULT_PREF_RECENTSERVER_LIST, PREFERENCES_GENERAL));
+      settingsPanelFieldsMap.put(RECENTSERVER_LIST_LENGTH, new JSettingsPanelField("Recent Servers List Size", "N[1,10,1]", -1, 2, StringFormat.int2String(DEFAULT_PREF_RECENTSERVER_LIST_LENGTH, "#"), PREFERENCES_GENERAL));
+      settingsPanelFieldsMap.put(URLCONNECTION_TIMEOUT, new JSettingsPanelField("URL Connection Timeout (in miliseconds)", "N[1000,99999,1000]", -1, 2, StringFormat.int2String(DEFAULT_PREF_SETTINGS_URLCONNECTION_TIMEOUT, "#"), PREFERENCES_GENERAL));
+      settingsPanelFieldsMap.put(SERVERLIST_AUTOUPDATE, new JSettingsPanelField("Auto Update Server Data on Program Start", "N[0,99,1]", KeyEvent.VK_U, 2, StringFormat.int2String(DEFAULT_PREF_SERVERLIST_AUTOUPDATE, "#"), PREFERENCES_GENERAL));
+      settingsPanelFieldsMap.put(SERVERLIST_DATA, new JSettingsPanelField("Server Data", "T", KeyEvent.VK_D, 20, DEFAULT_PREF_SERVERLIST_DATA, PREFERENCES_GENERAL));
+      settingsPanelFieldsMap.put(SERVERLIST_TIMESTAMP, new JSettingsPanelField("Sync. Data Timestamp", "T", KeyEvent.VK_T, 10, DEFAULT_PREF_SERVERLIST_TIMESTAMP, PREFERENCES_GENERAL));
+      settingsPanelFieldsMap.put(WORLDMAP_IMAGE, new JSettingsPanelField("Worldmap Image", "L[HYP,NE1]", -1, 1, DEFAULT_PREF_WORLDMAP_IMAGE, PREFERENCES_GENERAL));
+      settingsPanelFieldsMap.put(WORLDMAP_IMAGE_DISPLAY_MODE, new JSettingsPanelField("Worldmap Show", "C[OFF,RGB,GREY]", -1, 1, DEFAULT_PREF_WORLDMAP_IMAGE_DISPLAY_MODE, PREFERENCES_GENERAL));
+
+      settingsPanelFieldsMap.put(CONSOLE_ACTIVE, new JSettingsPanelField("Open Console at Program Start", "B", -1, 1, StringFormat.int2String(DEFAULT_PREF_SETTINGS_CONSOLE_ACTIVE, "#"), PREFERENCES_DEBUG));
+      settingsPanelFieldsMap.put(LOGFILE_ACTIVE, new JSettingsPanelField("Write to Logfile", "B", KeyEvent.VK_W, 1, StringFormat.int2String(DEFAULT_PREF_SETTINGS_LOGFILE_ACTIVE, "#"), PREFERENCES_DEBUG));
+      settingsPanelFieldsMap.put(LOGFILE_NAME, new JSettingsPanelField("Logfile", "T", KeyEvent.VK_F, 20, DEFAULT_PREF_SETTINGS_LOGFILE_NAME, PREFERENCES_DEBUG));
+      settingsPanelFieldsMap.put(LOGFILE_TRACECMD, new JSettingsPanelField("Trace Command", "B", KeyEvent.VK_A, 1, StringFormat.int2String(DEFAULT_PREF_SETTINGS_TRACECMD, "#"), PREFERENCES_DEBUG));
+      settingsPanelFieldsMap.put(LOGFILE_TRACEDEBUG, new JSettingsPanelField("Trace Debug", "B", KeyEvent.VK_B, 1, StringFormat.int2String(DEFAULT_PREF_SETTINGS_TRACEDEBUG, "#"), PREFERENCES_DEBUG));
+      settingsPanelFieldsMap.put(LOGFILE_TRACEINIT, new JSettingsPanelField("Trace Init", "B", KeyEvent.VK_I, 1, StringFormat.int2String(DEFAULT_PREF_SETTINGS_TRACEINIT, "#"), PREFERENCES_DEBUG));
+
+      settingsPanelFieldsMap.put(SE_UI_THEME, new JSettingsPanelField("UI Theme", "C[Default,FlatMTArcDarkIJTheme,FlatLightLaf,FlatArcOrangeIJTheme]", -1, 1, DEFAULT_SE_UI_THEME, PREFERENCES_SE));
 
       // add internal values (w/o panel fields, but part of managed dataset)
       settingsPanelFieldsMap.put(COMMANDS_TOOLBAR, null);
@@ -585,6 +597,7 @@ public class UtilPrefs
    {
       Preferences prefsSettingsNode = Preferences.userRoot().node("com/mr/apps/JNordVpnManager/Settings");
       prefsSettingsNode.putInt("Logfile.Active", logfileActive);
+      Starter._m_logError.setLogFileActive((1 == logfileActive));
 
       return;
    }
@@ -753,6 +766,22 @@ public class UtilPrefs
       return;
    }
 
+   public static String getSeUiTheme()
+   {
+      Preferences prefsSeNode = Preferences.userRoot().node("com/mr/apps/JNordVpnManager/SE");
+      String theme = prefsSeNode.get("UI.Theme", DEFAULT_SE_UI_THEME);
+
+      return theme;
+   }
+
+   public static void setSeUiTheme(String theme)
+   {
+      Preferences prefsSeNode = Preferences.userRoot().node("com/mr/apps/JNordVpnManager/SE");
+      prefsSeNode.put("UI.Theme", theme);
+
+      return;
+   }
+
    /**
     * Get a data set with all User Preferences data
     * @return the dataset with all user preferences data.
@@ -783,6 +812,8 @@ public class UtilPrefs
       hm.put(ADDON_PATH, getAddonsPath());
       hm.put(WORLDMAP_IMAGE, getWorldmapImage());
       hm.put(WORLDMAP_IMAGE_DISPLAY_MODE, getWorldmapImageDisplayMode());
+      hm.put(SE_UI_THEME, getSeUiTheme());
+
       // internal values
       hm.put(TIMER_DEFAULT_VALUE, StringFormat.int2String(getTimerDefaultValue(), "#"));
       hm.put(ALLOWLIST_DEACTIVATED, getAllowListDeactivated());
@@ -835,6 +866,7 @@ public class UtilPrefs
       setMessageAutoclose(Integer.valueOf(hm.get(MESSAGE_AUTOCLOSE)));
       setTimerDefaultValue(Integer.valueOf(hm.get(TIMER_DEFAULT_VALUE)));
       setAllowListDeactivated(hm.get(ALLOWLIST_DEACTIVATED));
+      setSeUiTheme(hm.get(SE_UI_THEME));
 
 //      setRecentServerRegion(Integer.valueOf(hm.get(RECENTSERVER_REGION)));
 //      setRecentServerGroup(Integer.valueOf(hm.get(RECENTSERVER_GROUP)));
@@ -927,5 +959,6 @@ public class UtilPrefs
       setMessageAutoclose(DEFAULT_PREF_SETTINGS_MESSAGE_AUTOCLOSE);
       setWorldmapImage(DEFAULT_PREF_WORLDMAP_IMAGE);
       setWorldmapImageDisplayMode(DEFAULT_PREF_WORLDMAP_IMAGE_DISPLAY_MODE);
+      setSeUiTheme(DEFAULT_SE_UI_THEME);
    }
 }

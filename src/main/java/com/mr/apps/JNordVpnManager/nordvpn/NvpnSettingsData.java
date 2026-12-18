@@ -15,12 +15,10 @@ import java.util.stream.Stream;
 
 import com.mr.apps.JNordVpnManager.Starter;
 import com.mr.apps.JNordVpnManager.commandInterfaces.base.Command;
-import com.mr.apps.JNordVpnManager.geotools.CurrentLocation;
 import com.mr.apps.JNordVpnManager.gui.connectLine.GuiCommandsToolBar;
 import com.mr.apps.JNordVpnManager.gui.dialog.JModalDialog;
 import com.mr.apps.JNordVpnManager.gui.settings.JNordVpnSettingsDialog;
 import com.mr.apps.JNordVpnManager.gui.settings.JSettingsPanelField;
-import com.mr.apps.JNordVpnManager.nordvpn.NvpnGroups.NordVPNEnumGroups;
 import com.mr.apps.JNordVpnManager.utils.UtilSystem;
 import com.mr.apps.JNordVpnManager.utils.String.StringFormat;
 
@@ -33,18 +31,16 @@ Sets a configuration option
 Commands:
      autoconnect                                  Enables or disables auto-connect. When enabled, this feature will automatically try to connect to VPN on
                                                   operating system startup.
-     threatprotectionlite, tplite, tpl, cybersec  Enables or disables ThreatProtectionLite. When enabled, the ThreatProtectionLite feature will automatically
-                                                  block suspicious websites so that no malware or other cyber threats can infect your device. Additionally, no
-                                                  flashy ads will come into your sight. More information on how it works:
-                                                  https://nordvpn.com/features/threat-protection/.
+     protection, protect                          Use this command to turn real-time protection on or off. Real-time protection blocks scam and phishing
+                                                  attempts and reduces intrusive ads while you’re connected to the VPN. Learn more about how it works:
+                                                  https://nordvpn.com/features/threat-protection/?utm_medium=app&utm_source=nordvpn-linux-cli&utm_campaign=settings-explore_threat_protection&nm=app&ns=nordvpn-linux-cli&nc=settings-explore_threat_protection.
      defaults                                     Restores settings to their default values.
      dns                                          Sets custom DNS servers
      firewall                                     Enables or disables use of the firewall.
      fwmark                                       Traffic control filter used in policy-based routing. It allows classifying packets based on a previously set
                                                   fwmark by iptables.
-     ipv6                                         Enables or disables use of the IPv6.
-     obfuscate                                    Enables or disables obfuscation. When enabled, this feature allows to bypass network traffic sensors which aim
-                                                  to detect usage of the protocol and log, throttle or block it.
+     ech                                          Turns Encrypted Client Hello (ECH) on or off. ECH encrypts the server name during the TLS handshake,
+                                                  making your connection more private. Only availabe for the NordWhisper protocol.
      routing                                      Allows routing traffic through VPN servers and peer devices in Meshnet. This setting must be enabled to send
                                                   your traffic through a VPN server or a peer device. If the setting is disabled, the app will only initiate
                                                   necessary connections to a VPN server or a peer device but won’t start traffic routing.
@@ -55,14 +51,13 @@ Commands:
      notify                                       Enables or disables notifications
      tray                                         Enables or disables the NordVPN icon in the system tray. The icon provides quick access to basic controls and
                                                   your VPN status details.
-     technology                                   Sets the technology
+     protocol                                     Sets the VPN protocol
      meshnet, mesh                                Enables or disables Meshnet on this device.
      lan-discovery                                Access printers, TVs, and other devices on your local network while connected to a VPN.
-     virtual-location                             Enables or disables access to virtual locations. Virtual location servers let you access more locations
-                                                  worldwide.
+     arp-ignore                                   Controls whether your device ignores or responds to ARP requests while the VPN is active.
+                                                  By default, arp-ignore is on. This means ARP requests are ignored to prevent VPN exposure.
      post-quantum, pq                             Enables or disables post-quantum VPN. When enabled, your connection uses cutting-edge cryptography designed to
                                                   resist quantum computer attacks. Not compatible with Meshnet.
-     protocol                                     Set the protocol to TCP or UDP.
 </code>
  */
 public class NvpnSettingsData
@@ -71,6 +66,7 @@ public class NvpnSettingsData
    public static final String                      SETTINGS_OPT_EMPTY                      = "";
    public static final String                      SETTINGS_OPT_DISABLED                   = "disabled";
    public static final String                      SETTINGS_OPT_ENABLED                    = "enabled";
+
    public static final String                      SETTINGS_OPT_TCP                        = "TCP";
    public static final String                      SETTINGS_OPT_UDP                        = "UDP";
    public static final String                      SETTINGS_OPT_WEBTUNNEL                  = "Webtunnel";
@@ -80,13 +76,13 @@ public class NvpnSettingsData
 
    // Settings Id's
    private static final String                     POST_QUANTUM                            = "POST_QUANTUM";
-   private static final String                     VIRTUAL_LOCATION                        = "VIRTUAL_LOCATION";
+   private static final String                     ARP_IGNORE                              = "ARP_IGNORE";
    private static final String                     LAN_DISCOVERY                           = "LAN_DISCOVERY";
    private static final String                     MESHNET                                 = "MESHNET";
    private static final String                     TECHNOLOGY                              = "TECHNOLOGY";
    private static final String                     TRAY                                    = "TRAY";
    private static final String                     NOTIFY                                  = "NOTIFY";
-   private static final String                     OBFUSCATE                               = "OBFUSCATE";
+   private static final String                     ECH                                     = "ECH";
    private static final String                     KILLSWITCH                              = "KILLSWITCH";
    private static final String                     ANALYTICS                               = "ANALYTICS";
    private static final String                     ROUTING                                 = "ROUTING";
@@ -106,7 +102,7 @@ public class NvpnSettingsData
    private static String                           DEFAULT_NVPN_SETTINGS_FIREWALL          = SETTINGS_OPT_ENABLED;
    private static String                           DEFAULT_NVPN_SETTINGS_FWMARK            = SETTINGS_OPT_EMPTY;
    private static String                           DEFAULT_NVPN_SETTINGS_IPV6              = SETTINGS_OPT_DISABLED;
-   private static String                           DEFAULT_NVPN_SETTINGS_OBFUSCATE         = SETTINGS_OPT_DISABLED;
+   private static String                           DEFAULT_NVPN_SETTINGS_ECH               = SETTINGS_OPT_ENABLED;
    private static String                           DEFAULT_NVPN_SETTINGS_ROUTING           = SETTINGS_OPT_ENABLED;
    private static String                           DEFAULT_NVPN_SETTINGS_ANALYTICS         = SETTINGS_OPT_DISABLED;
    private static String                           DEFAULT_NVPN_SETTINGS_KILLSWITCH        = SETTINGS_OPT_DISABLED;
@@ -115,7 +111,7 @@ public class NvpnSettingsData
    private static String                           DEFAULT_NVPN_SETTINGS_TECHNOLOGY        = SETTINGS_OPT_NORDLYNX;
    private static String                           DEFAULT_NVPN_SETTINGS_MESHNET           = SETTINGS_OPT_DISABLED;
    private static String                           DEFAULT_NVPN_SETTINGS_LAN_DISCOVERY     = SETTINGS_OPT_DISABLED;
-   private static String                           DEFAULT_NVPN_SETTINGS_VIRTUAL_LOCATION  = SETTINGS_OPT_ENABLED;
+   private static String                           DEFAULT_NVPN_SETTINGS_ARP_IGNORE        = SETTINGS_OPT_ENABLED;
    private static String                           DEFAULT_NVPN_SETTINGS_POST_QUANTUM      = SETTINGS_OPT_DISABLED;
    private static String                           DEFAULT_NVPN_SETTINGS_PROTOCOL          = SETTINGS_OPT_UDP;
    private static String                           DEFAULT_NVPN_SETTINGS_ALLOWLIST_SUBNETS = SETTINGS_OPT_EMPTY;
@@ -127,7 +123,7 @@ public class NvpnSettingsData
    private String                                  m_firewall                              = DEFAULT_NVPN_SETTINGS_FIREWALL;
    private String                                  m_fwmark                                = DEFAULT_NVPN_SETTINGS_FWMARK;
    private String                                  m_ipv6                                  = DEFAULT_NVPN_SETTINGS_IPV6;
-   private String                                  m_obfuscate                             = DEFAULT_NVPN_SETTINGS_OBFUSCATE;
+   private String                                  m_ech                                   = DEFAULT_NVPN_SETTINGS_ECH;
    private String                                  m_routing                               = DEFAULT_NVPN_SETTINGS_ROUTING;
    private String                                  m_analytics                             = DEFAULT_NVPN_SETTINGS_ANALYTICS;
    private String                                  m_killswitch                            = DEFAULT_NVPN_SETTINGS_KILLSWITCH;
@@ -136,7 +132,7 @@ public class NvpnSettingsData
    private String                                  m_technology                            = DEFAULT_NVPN_SETTINGS_TECHNOLOGY;
    private String                                  m_meshnet                               = DEFAULT_NVPN_SETTINGS_MESHNET;
    private String                                  m_lanDiscovery                          = DEFAULT_NVPN_SETTINGS_LAN_DISCOVERY;
-   private String                                  m_virtualLocation                       = DEFAULT_NVPN_SETTINGS_VIRTUAL_LOCATION;
+   private String                                  m_arpIgnore                             = DEFAULT_NVPN_SETTINGS_ARP_IGNORE;
    private String                                  m_postQuantum                           = DEFAULT_NVPN_SETTINGS_POST_QUANTUM;
    private String                                  m_protocol                              = DEFAULT_NVPN_SETTINGS_PROTOCOL;
 
@@ -144,6 +140,7 @@ public class NvpnSettingsData
    private String                                  m_allowlistPorts                        = DEFAULT_NVPN_SETTINGS_ALLOWLIST_PORTS;
 
    private static boolean                          m_requiresReconnect                     = false;
+   private static boolean                          m_requiresSetTechnology                   = false;
 
    /**
     * Dataset defining the NordVPN Settings values.
@@ -175,18 +172,14 @@ public class NvpnSettingsData
       m_settingsPanelFieldsMap.put(LAN_DISCOVERY, new JSettingsPanelField("Enable LAN Discovery", "B", KeyEvent.VK_L, 20, this.getLanDiscovery(true)));
       m_settingsPanelFieldsMap.put(MESHNET, new JSettingsPanelField("Enable Meshnet", "B", KeyEvent.VK_M, 1, this.getMeshnet(true)));
       m_settingsPanelFieldsMap.put(NOTIFY, new JSettingsPanelField("Enable Notifications", "B", KeyEvent.VK_N, 1, this.getNotify(true)));
-      m_settingsPanelFieldsMap.put(OBFUSCATE, new JSettingsPanelField("Enable Obfuscation (OPENVPN)", "B", KeyEvent.VK_O, 1, this.getObfuscate(true)));
+      m_settingsPanelFieldsMap.put(ECH, new JSettingsPanelField("Enable Encrypted Client Hello (NordWhisper)", "B", KeyEvent.VK_E, 1, this.getEch(true)));
       m_settingsPanelFieldsMap.put(POST_QUANTUM, new JSettingsPanelField("Enable Post-Quantum Encryption", "B", KeyEvent.VK_Q, 1, this.getPostQuantum(true)));
-      m_settingsPanelFieldsMap.put(PROTOCOL, new JSettingsPanelField("Protocol (OPENVPN)", "L["+SETTINGS_OPT_TCP+","+SETTINGS_OPT_UDP+"]", KeyEvent.VK_P, 1, this.getProtocol(true)));
+      m_settingsPanelFieldsMap.put(PROTOCOL, new JSettingsPanelField("Protocol (OpenVPN)", "L["+SETTINGS_OPT_TCP+","+SETTINGS_OPT_UDP+"]", KeyEvent.VK_P, 1, this.getProtocol(true)));
       m_settingsPanelFieldsMap.put(ROUTING, new JSettingsPanelField("Enable traffic routing", "B", KeyEvent.VK_R, 1, this.getRouting(true)));
       m_settingsPanelFieldsMap.put(TECHNOLOGY, new JSettingsPanelField("Technology", "C["+SETTINGS_OPT_NORDLYNX+","+SETTINGS_OPT_OPENVPN+","+SETTINGS_OPT_NORDWHISPER+"]", KeyEvent.VK_T, 1, this.getTechnology(true)));
       m_settingsPanelFieldsMap.put(TPLITE, new JSettingsPanelField("Threat Protection Lite", "B", -1, 1, this.getTplite(true)));
       m_settingsPanelFieldsMap.put(TRAY, new JSettingsPanelField("Enable Tray Icon", "B", -1, 1, this.getTray(true)));
-      if (true == Starter.isVersion5())
-      {
-         // MR20261021: Version 6 - Setting removed in Version 6.0
-         m_settingsPanelFieldsMap.put(VIRTUAL_LOCATION, new JSettingsPanelField("Enable Virtual Locations", "B", KeyEvent.VK_V, 1, this.getVirtualLocation(true)));
-      }
+      m_settingsPanelFieldsMap.put(ARP_IGNORE, new JSettingsPanelField("Enable ARP Ignore", "B", -1, 1, this.getArpIgnore(true)));
    }
 
    /**
@@ -330,19 +323,17 @@ public class NvpnSettingsData
          this.m_tplite = values.get("Real-time protection");
       }
       this.m_notify = values.get("Notify");
-      this.m_obfuscate = values.get("Obfuscate"); // MR20261021: Removed in v6.0.1
+      this.m_ech = values.get("ECH");
       this.m_tray = values.get("Tray");
       this.m_autoConnect = values.get("Auto-connect");
-      this.m_ipv6 = values.get("IPv6"); // MR20260206: Removed in v4.4.0
       this.m_meshnet = values.get("Meshnet");
       this.m_dns = values.get("DNS");
       this.m_lanDiscovery = values.get("LAN Discovery");
-      this.m_virtualLocation = values.get("Virtual Location"); // MR20261021: Removed in v6.0.1 -> not found [null] -> will be set to "enabled"
-      // MR20260206: TODO Added in v4.4.0 'ARP Ignore'
-      this.m_postQuantum = values.get("Post-quantum VPN"); // MR20260206: Removed in v4.4.0
+      this.m_arpIgnore = values.get("ARP Ignore");
+      this.m_postQuantum = values.get("Post-quantum VPN"); // MR20260206: Removed in v4.4.0 - but the set command still supports it (?)
 
       // initialize settings - dependent of technology they may not be set
-      if (null == this.m_obfuscate) this.m_obfuscate = SETTINGS_OPT_DISABLED;
+      if (null == this.m_ech) this.m_ech = SETTINGS_OPT_DISABLED;
       if (true == m_technology.equals(SETTINGS_OPT_NORDLYNX))
       {
          // NORDLYNX protocol is fix UDP
@@ -355,7 +346,7 @@ public class NvpnSettingsData
       }
       if (null == this.m_protocol) this.m_protocol = SETTINGS_OPT_UDP;
       if (null == this.m_postQuantum) this.m_postQuantum = SETTINGS_OPT_DISABLED;
-      if (null == this.m_virtualLocation) this.m_virtualLocation = SETTINGS_OPT_ENABLED;
+      if (null == this.m_arpIgnore) this.m_arpIgnore = SETTINGS_OPT_ENABLED;
 
       // the following values contain the text SETTINGS_OPT_DISABLED it they are not set -> reset them
       if (this.m_autoConnect.equals(SETTINGS_OPT_DISABLED)) this.m_autoConnect = SETTINGS_OPT_EMPTY;
@@ -878,60 +869,50 @@ public class NvpnSettingsData
       return false;
    }
 
-   public String getObfuscate(boolean def)
+   public String getEch(boolean def)
    {
-      if (false == Starter.isVersion5()) return SETTINGS_OPT_DISABLED;
       if (true == def)
       {
          Preferences prefs = Preferences.userRoot().node("com/mr/apps/JNordVpnManager/nordvpn");
-         return prefs.get("Settings.obfuscate", DEFAULT_NVPN_SETTINGS_OBFUSCATE);
+         return prefs.get("ech", DEFAULT_NVPN_SETTINGS_ECH);
       }
       else
       {
-         return m_obfuscate;
+         return m_ech;
       }
    }
 
-   public boolean setObfuscate(String data, boolean def)
+   public boolean setEch(String data, boolean def)
    {
-      if (false == Starter.isVersion5()) return false;
       if (null == data) return false;
 
       if (true == def)
       {
          Preferences prefs = Preferences.userRoot().node("com/mr/apps/JNordVpnManager/nordvpn");
-         prefs.put("Settings.obfuscate", data);
+         prefs.put("Settings.ech", data);
       }
       else
       {
-         if (!StringFormat.equalBoolean(m_obfuscate, data))
+         if (!StringFormat.equalBoolean(m_ech, data))
          {
             // call set command
-            if (Starter.isVersion5() && (false == m_technology.equals(SETTINGS_OPT_OPENVPN)))
+            if (false == m_technology.equals(SETTINGS_OPT_NORDWHISPER))
             {
                Starter._m_logError.LoggingWarning(10500,
                      "Setting can not be changed",
-                     "The Setting 'Obfuscated' is only supported for VPN Technology 'OPENVPN'.");
-               m_obfuscate = SETTINGS_OPT_DISABLED;
-               GuiCommandsToolBar.updateCommand(Command.VPN_SET_OBFUSCATE);
-            }
-            else if ((false == Starter.isVersion5()) && (false == m_technology.equals(SETTINGS_OPT_NORDWHISPER)))
-            {
-               Starter._m_logError.LoggingWarning(10500,
-                     "Setting can not be changed",
-                     "The Setting 'Obfuscated' is only supported for VPN Technology 'NORDWHISPER'.");
-               m_obfuscate = SETTINGS_OPT_DISABLED;
-               GuiCommandsToolBar.updateCommand(Command.VPN_SET_OBFUSCATE);
+                     "The Setting 'ech' is only supported for VPN Technology 'NORDWHISPER'.");
+               m_ech = SETTINGS_OPT_DISABLED;
+               GuiCommandsToolBar.updateCommand(Command.VPN_SET_ECH);
             }
             else
             {
-               String msg = NvpnCommands.obfuscateSettings(StringFormat.string2boolean(data));
-               if (0 == UtilSystem.showResultDialog("NordVPN Set Obfuscate", msg, true))
+               String msg = NvpnCommands.echSettings(StringFormat.string2boolean(data));
+               if (0 == UtilSystem.showResultDialog("NordVPN Set Encrypted Client Hello", msg, true))
                {
                   // ok
-                  m_obfuscate = data;
+                  m_ech = data;
                   setRequiresReconnect();
-                  GuiCommandsToolBar.updateCommand(Command.VPN_SET_OBFUSCATE);
+                  GuiCommandsToolBar.updateCommand(Command.VPN_SET_ECH);
                   return true;
                }
             }
@@ -1059,41 +1040,38 @@ public class NvpnSettingsData
       return false;
    }
 
-   public String getVirtualLocation(boolean def)
+   public String getArpIgnore(boolean def)
    {
-      if (false == Starter.isVersion5()) return SETTINGS_OPT_ENABLED;
       if (true == def)
       {
          Preferences prefs = Preferences.userRoot().node("com/mr/apps/JNordVpnManager/nordvpn");
-         return prefs.get("Settings.virtual_location", DEFAULT_NVPN_SETTINGS_VIRTUAL_LOCATION);
+         return prefs.get("Settings.arp_ignore", DEFAULT_NVPN_SETTINGS_ARP_IGNORE);
       }
       else
       {
-         return m_virtualLocation;
+         return m_arpIgnore;
       }
    }
 
-   public boolean setVirtualLocation(String data, boolean def)
+   public boolean setArpIgnore(String data, boolean def)
    {
-      if (false == Starter.isVersion5()) return false;
       if (null == data) return false;
 
       if (true == def)
       {
          Preferences prefs = Preferences.userRoot().node("com/mr/apps/JNordVpnManager/nordvpn");
-         prefs.put("Settings.virtual_location", data);
+         prefs.put("Settings.arp_ignore", data);
       }
       else
       {
-         if (!StringFormat.equalBoolean(m_virtualLocation, data))
+         if (!StringFormat.equalBoolean(m_arpIgnore, data))
          {
             // call set command
-            NvpnCommands.virtualLocationSettings(StringFormat.string2boolean(data));
+            NvpnCommands.arpIgnoreSettings(StringFormat.string2boolean(data));
             if (UtilSystem.getLastExitCode() == 0)
             {
-               m_virtualLocation = data;
-               GuiCommandsToolBar.updateCommand(Command.VPN_SET_VIRTUALLOCATION);
-//               setRequiresReconnect(); -> in this case I don't force a reconnect... tbd...
+               m_arpIgnore = data;
+               GuiCommandsToolBar.updateCommand(Command.VPN_SET_ARP_IGNORE);
                return true;
             }
          }
@@ -1181,35 +1159,10 @@ public class NvpnSettingsData
       {
          if (!m_technology.equalsIgnoreCase(data))
          {
-            // call set command
-            String msg = null;
-            String shortMsg = null;
-            if (true == Starter.isVersion5())
-            {
-               msg = NvpnCommands.technologySettings(data);
-               shortMsg = "NordVPN Set Technology";
-            }
-            else
-            {
-               // MR20261021: Version 6 - set Protocol combines Technology + Protocol
-               if (false == data.equals(SETTINGS_OPT_OPENVPN))
-               {
-                  // for NORDLYNX and NORDWHISPER (OPENVPN is set in setProtocol()!)
-                  msg = NvpnCommands.protocolSettings(data);
-                  shortMsg = "NordVPN Set Protocol";
-               }
-            }
-            if ((null != msg) && (0 == UtilSystem.showResultDialog(shortMsg, msg, true)))
-            {
-               m_technology = data;
-               // ok -> we need to re-read the settings
-               getNordVPNSettings();
-               setRequiresReconnect();
-               GuiCommandsToolBar.updateCommand(Command.VPN_SET_TECHNOLOGY);
-               if (Starter.isVersion5()) GuiCommandsToolBar.updateCommand(Command.VPN_SET_OBFUSCATE);
-               GuiCommandsToolBar.updateCommand(Command.VPN_SET_POSTQUANTUM);
-               return true;
-            }
+            // MR20261021: Version 6 - set Protocol combines Technology + Protocol - internally we keep them separate, main actions are done in setProtocol()
+            m_technology = data;
+            m_requiresSetTechnology = true;
+            return true;
          }
       }
 
@@ -1218,12 +1171,12 @@ public class NvpnSettingsData
 
    public String getProtocol(boolean def)
    {
-      if (true == m_technology.equals(SETTINGS_OPT_NORDLYNX))
+      if (true == m_technology.equalsIgnoreCase(SETTINGS_OPT_NORDLYNX))
       {
          // NORDLYNX protocol is fix UDP - only OPENVPN supports TCP and UDP
          return SETTINGS_OPT_UDP;
       }
-      else if (true == m_technology.equals(SETTINGS_OPT_NORDWHISPER))
+      else if (true == m_technology.equalsIgnoreCase(SETTINGS_OPT_NORDWHISPER))
       {
          // NORDWHISPER protocol is fix Webtunnel - only OPENVPN supports TCP and UDP
          return SETTINGS_OPT_WEBTUNNEL;
@@ -1248,21 +1201,29 @@ public class NvpnSettingsData
    {
       if (null == data) return false;
 
-      if ((true == m_technology.equals(SETTINGS_OPT_NORDLYNX)) && (!data.equals(SETTINGS_OPT_UDP)))
+      if ((true == m_technology.equalsIgnoreCase(SETTINGS_OPT_NORDLYNX)) && (!data.equalsIgnoreCase(SETTINGS_OPT_UDP)))
       {
-         // NORDLYNX protocol is fix UDP - only OPENVPN supports TCP
+         // NORDLYNX protocol is fix UDP
          data = SETTINGS_OPT_UDP;
          Starter._m_logError.LoggingWarning(10500,
                "Setting can not be changed",
-               "The Setting 'Protocol' for VPN Technology NORDVPN is fix 'UDP'.");
+               "The Setting 'Protocol' for VPN Technology NORDLYNX is fix 'UDP'.");
       }
-      else if ((true == m_technology.equals(SETTINGS_OPT_NORDWHISPER)) && (!data.equals(SETTINGS_OPT_WEBTUNNEL)))
+      else if ((true == m_technology.equalsIgnoreCase(SETTINGS_OPT_NORDWHISPER)) && (!data.equalsIgnoreCase(SETTINGS_OPT_WEBTUNNEL)))
       {
-         // NORDWHISPER protocol is fix UDP - only OPENVPN supports TCP
+         // NORDWHISPER protocol is fix Webtunnel
          data = SETTINGS_OPT_WEBTUNNEL;
          Starter._m_logError.LoggingWarning(10500,
                "Setting can not be changed",
-               "The Setting 'Protocol' for VPN Technology MORDWHISPER is fix 'Webtunnel'.");
+               "The Setting 'Protocol' for VPN Technology NORDWHISPER is fix 'Webtunnel'.");
+      }
+      else if ((true == m_technology.equalsIgnoreCase(SETTINGS_OPT_OPENVPN)) && (!((data.equalsIgnoreCase(SETTINGS_OPT_TCP) || (data.equalsIgnoreCase(SETTINGS_OPT_UDP))))))
+      {
+         // OPENVPN protocol is TCP or UDP
+         data = SETTINGS_OPT_UDP; // TODO: Requester?
+         Starter._m_logError.LoggingWarning(10500,
+               "Setting can not be changed",
+               "The Setting 'Protocol' for VPN Technology OPENVPN is 'TCP' or 'UDP'.");
       }
 
       if (true == def)
@@ -1272,39 +1233,36 @@ public class NvpnSettingsData
       }
       else
       {
-         if (!m_protocol.equalsIgnoreCase(data))
+         // MR20261021: Version 6 - set Protocol combines Technology + Protocol - internally we keep the data separate (tbd review)
+         if ((getTechnology(false).equalsIgnoreCase(SETTINGS_OPT_OPENVPN) && (!m_protocol.equalsIgnoreCase(data))))
          {
-            // call set command
-            if (true == Starter.isVersion5())
+            m_requiresSetTechnology = true;
+         }
+         if (m_requiresSetTechnology)
+         {
+            m_requiresSetTechnology = false;
+            String msg = null;
+            String shortMsg = "NordVPN Set Protocol";
+            if (false == getTechnology(false).equalsIgnoreCase(SETTINGS_OPT_OPENVPN))
             {
-               String msg = NvpnCommands.protocolSettings(data);
-               if (0 == UtilSystem.showResultDialog("NordVPN Set Protocol", msg, true))
-               {
-                  m_protocol = data;
-                  setRequiresReconnect();
-                  GuiCommandsToolBar.updateCommand(Command.VPN_SET_TECHNOLOGY);
-                  return true;
-               }
+               // call set command for NORDLYNX and NORDWHISPER
+               msg = NvpnCommands.protocolSettings(getTechnology(false));
             }
-            else
+            else // OPENVPN
             {
-               // MR20261021: Version 6 - set Protocol combines Technology + Protocol
-               if (true == getTechnology(false).equals(SETTINGS_OPT_OPENVPN))
-               {
-                  String msg = NvpnCommands.protocolSettings(getTechnology(false) + "_" + data);
-                  String shortMsg = "NordVPN Set Protocol";
-                  if (0 == UtilSystem.showResultDialog(shortMsg, msg, true))
-                  {
-                     m_protocol = data;
-                     // ok -> we need to re-read the settings
-                     getNordVPNSettings();
-                     setRequiresReconnect();
-                     GuiCommandsToolBar.updateCommand(Command.VPN_SET_TECHNOLOGY);
-                     if (Starter.isVersion5()) GuiCommandsToolBar.updateCommand(Command.VPN_SET_OBFUSCATE);
-                     GuiCommandsToolBar.updateCommand(Command.VPN_SET_POSTQUANTUM);
-                     return true;
-                  }
-               }
+               // call set command for OPENVPN
+               msg = NvpnCommands.protocolSettings(getTechnology(false) + "_" + data);
+            }
+            if ((null != msg) && (0 == UtilSystem.showResultDialog(shortMsg, msg, true)))
+            {
+               m_protocol = data;
+               // ok -> we need to re-read the settings
+               getNordVPNSettings();
+               setRequiresReconnect();
+               GuiCommandsToolBar.updateCommand(Command.VPN_SET_TECHNOLOGY);
+               GuiCommandsToolBar.updateCommand(Command.VPN_SET_ECH);
+               GuiCommandsToolBar.updateCommand(Command.VPN_SET_POSTQUANTUM);
+               return true;
             }
          }
       }
@@ -1413,12 +1371,12 @@ public class NvpnSettingsData
       hm.put(ANALYTICS, getAnalytics(def));
       hm.put(KILLSWITCH, getKillswitch(def));
       hm.put(NOTIFY, getNotify(def));
-      hm.put(OBFUSCATE, getObfuscate(def));
+      hm.put(ECH, getEch(def));
       hm.put(TRAY, getTray(def));
       hm.put(TECHNOLOGY, getTechnology(def));
       hm.put(MESHNET, getMeshnet(def));
       hm.put(LAN_DISCOVERY, getLanDiscovery(def));
-      hm.put(VIRTUAL_LOCATION, getVirtualLocation(def));
+      hm.put(ARP_IGNORE, getArpIgnore(def));
       hm.put(POST_QUANTUM, getPostQuantum(def));
       hm.put(ALLOWLIST_SUBNETS, getAllowlistSubnets(def));
       hm.put(ALLOWLIST_PORTS, getAllowlistPorts(def));
@@ -1464,11 +1422,11 @@ public class NvpnSettingsData
       rc |= setAnalytics(hm.get(ANALYTICS), def);
       rc |= setKillswitch(hm.get(KILLSWITCH), def);
       rc |= setNotify(hm.get(NOTIFY), def);
-      rc |= setObfuscate(hm.get(OBFUSCATE), def);
+      rc |= setEch(hm.get(ECH), def);
       rc |= setTray(hm.get(TRAY), def);
       rc |= setMeshnet(hm.get(MESHNET), def);
       rc |= setLanDiscovery(hm.get(LAN_DISCOVERY), def);
-      rc |= setVirtualLocation(hm.get(VIRTUAL_LOCATION), def);
+      rc |= setArpIgnore(hm.get(ARP_IGNORE), def);
       rc |= setPostQuantum(hm.get(POST_QUANTUM), def);
       rc |= setProtocol(hm.get(PROTOCOL), def);
       rc |= setAllowlistSubnets(hm.get(ALLOWLIST_SUBNETS), def);
@@ -1517,179 +1475,5 @@ public class NvpnSettingsData
          Starter._m_logError.TraceDebug("Reset RequiresReconnect Flag.");
          m_requiresReconnect = false;      
       }
-   }
-
-   /**
-    * Method to check/set Settings for the connection to a new server location.
-    * <p>
-    * This method checks, if the current NordVPN Setting for Obfuscation is conform the GUI Group filter and valid for
-    * the selected Server.
-    * 
-    * @param loc
-    *           is the new location to connect to
-    * @return <code>true</code> if checks are ok, else <code>false</code>
-    */
-   public boolean checkForConnection(CurrentLocation loc)
-   {
-
-      // a) for static targets we use the data from the location and change the settings w/o request
-      // b) for dynamic targets we use the data from the GUI- and VPN Settings - checks required and requester(s) for Settings changes
-      //    - if legacy group is Obfuscated - Setting obfuscated must be enabled and Technology OPENVPN
-      //                                      Changed in V6 - Protocol is nordwhisper
-      //    - if legacy group is not Obfuscated - Settings obfuscated must be disabled
-
-      // Get the data
-      boolean bObfuscate = StringFormat.string2boolean(m_obfuscate);
-      NordVPNEnumGroups currentLegacyGroup = NvpnGroups.getCurrentFilterGroup();
-      
-      NordVPNEnumGroups locationLegacyGroup = NordVPNEnumGroups.get(loc.getLegacyGroup());
-      String            locationTechnology = loc.getVpnTechnology();
-      String            locationProtocol = loc.getVpnProtocol();
-
-      Starter._m_logError.TraceDebug("Check Settings GUI+VPN [loc]: " + (Starter.isVersion5() ? ("Obfuscate=" + bObfuscate + "/" ) : "")
-            + "Legacy Group=" + currentLegacyGroup.name() + " [" + locationLegacyGroup.name()
-            + "] / Technology_Protocol=" + m_technology + "_" + m_protocol  + " [" + locationTechnology+ "_" + locationProtocol
-            + "].");
-
-      boolean changedSettings = false;
-
-      if (true == loc.isStatic())
-      {
-         if (false == locationTechnology.equalsIgnoreCase(m_technology))
-         {
-            changedSettings |= this.setTechnology(locationTechnology, false);
-            if (true == locationTechnology.equals(SETTINGS_OPT_OPENVPN))
-            {
-               if (false == locationProtocol.equalsIgnoreCase(m_protocol))
-               {
-                  changedSettings |= this.setProtocol(locationProtocol, false);
-               }
-            }
-         }
-
-         if (true == Starter.isVersion5())
-         {
-            if ((true == locationLegacyGroup.equals(NordVPNEnumGroups.Obfuscated)) && (!bObfuscate))
-            {
-               changedSettings |= this.setObfuscate(SETTINGS_OPT_ENABLED, false);            
-            }
-            else if ((false == locationLegacyGroup.equals(NordVPNEnumGroups.Obfuscated)) && (bObfuscate))
-            {
-               changedSettings |= this.setObfuscate(SETTINGS_OPT_DISABLED, false);            
-            }
-         }
-      }
-      else
-      {
-         if ((true == currentLegacyGroup.equals(NordVPNEnumGroups.Obfuscated)) && (!bObfuscate))
-         {
-            if (true == Starter.isVersion5())
-            {
-               // require to change setting 'obfuscate enabled' (only available for technology OPENVPN!)
-               JModalDialog dlg = JModalDialog.JOptionDialog("Obfuscated Servers",
-                     "Selected Filter Legacy Group is different from VPN Settings!\n"
-                           + "\nTo connect to VPN servers with obfuscation, the Setting 'Obfuscate' must be enabled in NordVPN settings and the technology must be OPENVPN.\n"
-                           + "\nPlease choose the OPENVPN protocol to enable obfuscation, No Obfuscation or choose Cancel.",
-                     "OPENVPN TCP,OPENVPN UDP,No Obfuscation, Cancel");
-               int rc = dlg.getResult();
-               if (rc == 0)
-               {
-                  // change settings, keep filter legacy group
-                  changedSettings |= this.setTechnology(SETTINGS_OPT_OPENVPN, false);
-                  changedSettings |= this.setProtocol(SETTINGS_OPT_TCP, false);
-                  changedSettings |= this.setObfuscate(SETTINGS_OPT_ENABLED, false);
-               }
-               else if (rc == 1)
-               {
-                  // change settings, keep filter legacy group
-                  changedSettings |= this.setTechnology(SETTINGS_OPT_OPENVPN, false);
-                  changedSettings |= this.setProtocol(SETTINGS_OPT_UDP, false);
-                  changedSettings |= this.setObfuscate(SETTINGS_OPT_ENABLED, false);
-               }
-               else if (rc == 2)
-               {
-                  // keep settings, change filter legacy group
-                  NvpnGroups.setCurrentFilterGroup(NordVPNEnumGroups.Standard_VPN_Servers);
-                  loc.setLegacyGroup(null);
-                  changedSettings = true;
-               }
-               else // rc == 3
-               {
-                  // cancel
-                  return false;
-               }
-            }
-            else
-            {
-               // MR20261021: Version 6 - no obfuscate setting - Selection over group + fix Protocol nordwhisper
-               if ((true == locationLegacyGroup.equals(NordVPNEnumGroups.Obfuscated)) && (false == locationTechnology.equalsIgnoreCase(SETTINGS_OPT_NORDWHISPER)))
-               {
-                  JModalDialog dlg = JModalDialog.JOptionDialog("Obfuscated Servers",
-                        "Current Protocol does not support Obfuscation!\n"
-                              + "\nTo connect to VPN servers with obfuscation, the protocol must be NORDWHISPER.\n"
-                              + "\nPlease choose the NORDWHISPER protocol to enable obfuscation or choose Cancel.",
-                        "NORDWHISPER, Cancel");
-                  int rc = dlg.getResult();
-                  if (rc == 0)
-                  {
-                     // change protocol
-                     changedSettings |= this.setTechnology(SETTINGS_OPT_NORDWHISPER, false);
-                     locationTechnology = m_technology;
-                     locationProtocol = m_protocol;
-                  }
-                  else // rc == 1
-                  {
-                     // cancel
-                     return false;
-                  }
-               }
-            }
-         }
-         else if ((false == currentLegacyGroup.equals(NordVPNEnumGroups.Obfuscated)) && (bObfuscate))
-         {
-            // MR20261021: Until Version 5
-            // require to change setting 'obfuscate disabled'
-            JModalDialog dlg = JModalDialog.JOptionDialog("Change Legacy Group",
-                  "Selected Filter Legacy Group is different from VPN Settings!\n"
-                        + "\nThe VPN Setting 'Obfuscate' is currently enabled. To connect to VPN servers with the selected Filter Legacy Group, obfuscation must be deactivated.\n"
-                        + "\nPlease change the Filter Group, disable obfuscation, use technology 'NORDLYNX' or 'NORDWHISPER' or choose Cancel.",
-                  "Change Filter Group,Disable Obfuscation,NORDLYNX,NORDWHISPER,Cancel");
-            int rc = dlg.getResult();
-            if (rc == 0)
-            {
-               // keep settings, change Filter Legacy Group
-               NvpnGroups.setCurrentFilterGroup(NordVPNEnumGroups.Obfuscated);
-               loc.setLegacyGroup(null);
-               changedSettings = true;
-            }
-            else if (rc == 1)
-            {
-               // change settings, keep Filter Legacy Group
-               changedSettings |= this.setObfuscate(SETTINGS_OPT_DISABLED, false);
-            }
-            else if (rc == 2)
-            {
-               // change settings, keep Filter Legacy Group
-               changedSettings |= this.setTechnology(SETTINGS_OPT_NORDLYNX, false); // disables Obfuscate
-            }
-            else if (rc == 3)
-            {
-               // change settings, keep Filter Legacy Group
-               changedSettings |= this.setTechnology(SETTINGS_OPT_NORDWHISPER, false); // disables Obfuscate
-            }
-            else // rc = 4
-            {
-               // Cancel
-               return false;
-            }
-         }
-      }
-
-      if (true == changedSettings)
-      {
-         Starter._m_logError.TraceDebug("(checkForConnection) Settings changed");
-      }
-      // ok
-      return true;
    }
 }

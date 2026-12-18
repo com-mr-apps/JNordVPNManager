@@ -113,7 +113,7 @@ public class JModalDialog extends JDialog implements ActionListener
       {
          try
          {
-            JLabel jl = new JLabel(JResizedIcon.getIcon(iconName, IconSize.SMALL));
+            JLabel jl = new JLabel(JResizedIcon.getIcon(iconName, IconSize.MEDIUM));
             dialogPanel.add(jl, BorderLayout.LINE_START);
          }
          catch (NullPointerException e)

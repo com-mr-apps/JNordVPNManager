@@ -14,7 +14,7 @@ Key Features:
 * **NordVPN Settings**: Manage your individual NordVPN settings direct from the GUI - export/import to/from local settings files for an easy switch between your different setups.
 * **Recent Connections**: The application stores your recent connections for easy reconnection. Simply select one to reconnect instantly.
 * **World Map View**: Visualize all available VPN servers on a world map and focus on the active server, providing an intuitive way to navigate through NordVPN's vast network.
-* **Security**: The application does not store any login information (Account, Password). It is just an interface for the the native nordvpn commands.
+* **Security**: The application does not store any login information (Account, Password). It is just an interface for the native nordvpn commands.
 * **Quick Access Commands Tool Bar** Free configurable commands Tool Bar for commonly used commands/settings.
 
 The application is released under the Common Development and Distribution License 1.1 ([CDDL-1.1](https://spdx.org/licenses/CDDL-1.1.html)) with a Commons Clause License, ensuring that it remains free for private use only. This means that while you can download and enjoy NordVPN Manager without any costs, commercial exploitation of the software requires my explicit permission.
@@ -65,6 +65,7 @@ To deinstall type:
 * [Installing and Using NordVPN on Linux](https://support.nordvpn.com/hc/en-us/articles/20196094470929-Installing-NordVPN-on-Linux-distributions)
 * [Sign up and choose a plan (Affiliate link)](https://refer-nordvpn.com/ArNNOfynXcu)
 
+Beginning with JNordVPN Manager version 2026.11.2, NordVPN software version 6 is required.
 
 ### GeoTools
 The world map is based on GeoTools, an open source (LGPL) Java code library that provides tools for geospatial data:

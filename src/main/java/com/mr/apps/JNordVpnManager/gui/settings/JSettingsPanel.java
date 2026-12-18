@@ -42,13 +42,19 @@ import com.mr.apps.JNordVpnManager.gui.components.JResizedIcon;
 @SuppressWarnings("serial")
 public class JSettingsPanel extends JPanel
 {
+   private static final int                 MAX_ITEMS          = 20;
    private static final Insets              WEST_INSETS        = new Insets(1, 0, 1, 1);
    private static final Insets              EAST_INSETS        = new Insets(1, 1, 1, 0);
-   private Map<String, JSettingsPanelField> m_hmSettingsFields = null;
-   private HashMap<String, String>          m_hmSettingsValues = null;
+   private Map<String, JSettingsPanelField> m_hmSettingsFields = null; // Complete panel data (all tabs)!
+   private HashMap<String, String>          m_hmSettingsValues = null; // Complete panel data (all tabs)!
    private String                           m_title;
 
    public JSettingsPanel(String title, Map<String, JSettingsPanelField> hmSettingsFields, HashMap<String,String> hmSettingsValues)
+   {
+      this (title, hmSettingsFields, hmSettingsValues, null);
+   }
+
+   public JSettingsPanel(String title, Map<String, JSettingsPanelField> hmSettingsFields, HashMap<String,String> hmSettingsValues, String sGroup)
    {
       m_title = title;
       m_hmSettingsFields = hmSettingsFields;
@@ -70,6 +76,9 @@ public class JSettingsPanel extends JPanel
 //            Starter._m_logError.TraceDebug("Skip internal data (no Panel Field): " + key);
             continue;
          }
+
+         // optional group in tabs
+         if ((null != sGroup) && (false == (settingsField.getGroup().equals(sGroup)))) continue;
 
          String valueField = hmSettingsValues.get(key);
          if (null == valueField)
@@ -174,6 +183,12 @@ public class JSettingsPanel extends JPanel
 
          iFieldNb++;
       }
+      
+      for (int i = iFieldNb; i < MAX_ITEMS; i++)
+      {
+         gbc = createGbc(0, i);
+         add(new JLabel(" "), gbc);
+      }
    }
 
    private GridBagConstraints createGbc(int x, int y)
@@ -199,7 +214,19 @@ public class JSettingsPanel extends JPanel
     */
    public HashMap<String, String> getAllValues()
    {
-      HashMap<String,String> values = new HashMap <String,String>();
+      return getAllValues(null);
+   }
+
+   /**
+    * Add current Dataset values [of all tabs] to an existing map
+    * 
+    * @param values
+    *           is an existing map with values
+    * @return the complete current dataset values
+    */
+   public HashMap<String, String> getAllValues(HashMap<String,String> values)
+   {
+      if (null == values) values = new HashMap <String,String>();
       for (HashMap.Entry<String, JSettingsPanelField> entry : m_hmSettingsFields.entrySet())
       {
          String key = entry.getKey();
@@ -269,7 +296,7 @@ public class JSettingsPanel extends JPanel
    }
 
    /**
-    * Set all panel fields with values from a data set
+    * Set all panel fields [of all tabs] with values from a data set
     * 
     * @param hm
     *           is the data set

@@ -170,7 +170,7 @@ public class UtilSystem
             String data = String.valueOf(buffer, 0, bytes);
 //            Starter._m_logError.TraceOut(data);
             // Check for password request
-            if (data.contains("[sudo] password"))
+            if ((data.contains("[sudo] password")) || data.contains("[sudo: authenticate] Password:"))
             {
                // Request the password
                JPasswordDialog dialog = new JPasswordDialog(Starter.getMainFrame(), "[command: " + sCommand + "]", 10);

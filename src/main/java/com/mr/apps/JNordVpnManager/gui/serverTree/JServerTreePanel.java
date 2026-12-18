@@ -64,7 +64,6 @@ import com.mr.apps.JNordVpnManager.nordvpn.NvpnTechnologies;
 import com.mr.apps.JNordVpnManager.utils.UtilCallbacks;
 import com.mr.apps.JNordVpnManager.utils.UtilPrefs;
 import com.mr.apps.JNordVpnManager.utils.UtilSystem;
-import com.mr.apps.JNordVpnManager.utils.String.StringFormat;
 
 @SuppressWarnings("serial")
 public class JServerTreePanel extends JPanel implements TreeSelectionListener
@@ -104,16 +103,16 @@ public class JServerTreePanel extends JPanel implements TreeSelectionListener
          NordVPNEnumGroups.P2P,
          NordVPNEnumGroups.Double_VPN,
          NordVPNEnumGroups.Onion_Over_VPN,
-         NordVPNEnumGroups.Dedicated_IP,
-         NordVPNEnumGroups.Obfuscated
+         NordVPNEnumGroups.Dedicated_IP /*,
+         NordVPNEnumGroups.Obfuscated */
    };
    private static String              m_saGroupsText[]          = {
          "Standard VPN Servers",
-         "P2P (Deprecated in V6)",
+         "P2P (Use Standard in V6)",
          "Double VPN",
          "Onion Over VPN",
-         "Dedicated IP",
-         "Obfuscated Servers"
+         "Dedicated IP" /*,
+         "Obfuscated (use NORDWHISPER in V6)" */
    };
 
    /**
@@ -457,56 +456,38 @@ public class JServerTreePanel extends JPanel implements TreeSelectionListener
       // Filter from GUI (Region and Legacy Group)
       NordVPNEnumGroups filterRegion = NvpnGroups.getCurrentFilterRegion();
       NordVPNEnumGroups filterGroup = NvpnGroups.getCurrentFilterGroup();
-      boolean bObfuscate = filterGroup.equals(NordVPNEnumGroups.Obfuscated); // current selection obfuscated
       Starter._m_logError.TraceDebug("Create Server Tree: Filter current Region = '" + filterRegion.name() + "' / Filter current Legacy Group = '" + filterGroup.name() + "' / Filter Text = '" + m_filterText + "'.");
 
       // Filter from Settings (Technology/Protocol)
-      String sTechnology = "NORDLYNX";
+      String sTechnology = NvpnSettingsData.SETTINGS_OPT_NORDLYNX;
       int iTechFilter = NvpnTechnologies.ikev2; // NORDLYNX,NORDWHISPER
-      String sTechnologyAndProtocol = "NORDLYNX/UDP";
+      String sTechnologyAndProtocol = sTechnology + "_" + NvpnSettingsData.SETTINGS_OPT_UDP;
       NvpnSettingsData csd = Starter.getCurrentSettingsData();
       if (null != csd)
       {
          sTechnology = csd.getTechnology(false);
-         if (sTechnology.equalsIgnoreCase("OPENVPN"))
+         if (sTechnology.equalsIgnoreCase(NvpnSettingsData.SETTINGS_OPT_OPENVPN))
          {
             String sProtocol = csd.getProtocol(false);
             if (sProtocol.equalsIgnoreCase("TCP"))
             {
-               if (bObfuscate)
-               {
-                  // OPENVNP / TCP / Obfuscated
-                  iTechFilter = NvpnTechnologies.openvpn_xor_tcp;
-                }
-               else
-               {
-                  // OPENVNP / TCP / not Obfuscated
-                  iTechFilter = NvpnTechnologies.openvpn_tcp;
-               }
+               // OPENVNP / TCP
+               iTechFilter = NvpnTechnologies.openvpn_tcp;
             }
             else
             {
-               if (bObfuscate)
-               {
-                  // OPENVNP / UDP / Obfuscated
-                  iTechFilter = NvpnTechnologies.openvpn_xor_udp;
-               }
-               else
-               {
-                  // OPENVNP / UDP / not Obfuscated
-                  iTechFilter = NvpnTechnologies.openvpn_udp;
-               }
+               // OPENVNP / UDP
+               iTechFilter = NvpnTechnologies.openvpn_udp;
             }
-            sTechnologyAndProtocol = "OPENVPN_" + sProtocol; 
+            sTechnologyAndProtocol = NvpnSettingsData.SETTINGS_OPT_OPENVPN + "_" + sProtocol; 
          }
-         else if (sTechnology.equalsIgnoreCase("NORDWHISPER"))
+         else if (sTechnology.equalsIgnoreCase(NvpnSettingsData.SETTINGS_OPT_NORDWHISPER))
          {
-            sTechnologyAndProtocol = "NORDWHISPER_Webtunnel"; 
+            sTechnologyAndProtocol = NvpnSettingsData.SETTINGS_OPT_NORDWHISPER + "_" + NvpnSettingsData.SETTINGS_OPT_WEBTUNNEL; 
          }
       }
       Starter._m_logError.TraceDebug("...Filter Technology (dependent from Settings) = '" + iTechFilter + "' (" + sTechnologyAndProtocol + ").");
-      boolean isVirtual = StringFormat.string2boolean(Starter.getCurrentSettingsData().getVirtualLocation(false));
-      String sFilterText = setFilterToolTip(filterRegion.name(), filterGroup.name(), bObfuscate, sTechnologyAndProtocol, isVirtual);
+      String sFilterText = setFilterToolTip(filterRegion.name(), filterGroup.name(), sTechnologyAndProtocol);
 
       // get the complete server list
       int nbCountries = 0;
@@ -563,7 +544,7 @@ public class JServerTreePanel extends JPanel implements TreeSelectionListener
                         serverKey = loc.getServerKey();  // mangled HashMap key (lower case and '_' replaced by ' ')
 
                         // 2. Filter Virtual Locations dependent on current settings
-                        if ((false == isVirtual) && (true == loc.isVirtualLocation())) continue;
+                        // removed in V6
 
                         
                         // 3. Check Technology
@@ -786,31 +767,10 @@ public class JServerTreePanel extends JPanel implements TreeSelectionListener
    {
       if (false == isCreated()) return;
  
-      // check group filter consistency (Settings vs. Current)
-      boolean bObfuscateSetting = StringFormat.string2boolean(Starter.getCurrentSettingsData().getObfuscate(false));
-      boolean bObfuscateCurrent = NvpnGroups.getCurrentFilterGroup().equals(NordVPNEnumGroups.Obfuscated);
-      if (false == Starter.isVersion5()) bObfuscateSetting = bObfuscateCurrent;
-
-      boolean isVirtual = StringFormat.string2boolean(Starter.getCurrentSettingsData().getVirtualLocation(false));
-      Starter._m_logError.TraceDebug("Set Tree Filter Group: Setting Obfuscated=" + Starter.getCurrentSettingsData().getObfuscate(false) + "', Current Group=" + NvpnGroups.getCurrentFilterGroup() + "', Virtual Locations=" + String.valueOf(isVirtual) + "'.");
-
       int idxFilterGroups = m_filterGroups.getSelectedIndex(); // index of selected filter group
       int idxCurrentGroup = NvpnGroups.getFieldIndex(NvpnGroups.getCurrentFilterGroup(), m_iaGroups, 0); // index of current (required) filter group
-      int idxObfuscatedGroup = NvpnGroups.getFieldIndex(NordVPNEnumGroups.Obfuscated, m_iaGroups, 0); // index of filter group obfuscated button
-      if ((bObfuscateSetting && (bObfuscateSetting != bObfuscateCurrent)) && (idxFilterGroups != idxObfuscatedGroup))
-      {
-         // settings Obfuscate=enabled - filter groups selection must be set to 'Obfuscated'
-         Starter._m_logError.TraceDebug("Update of filter group selection required, because obfuscate is enabled but current group is '" + NvpnGroups.getCurrentFilterGroup() + "'.");
-         m_filterGroups.setSelectedIndex(idxObfuscatedGroup);
-      }
-      else if ((!bObfuscateSetting && (bObfuscateSetting != bObfuscateCurrent)) && (idxFilterGroups == idxObfuscatedGroup))
-      {
-         // settings Obfuscate=disabled - filter groups selection must be changed from 'Obfuscated' (Default Standard Servers)
-         Starter._m_logError.TraceDebug(
-               "Update of filter group selection required, because obfuscate is disabled but current group is '" + NvpnGroups.getCurrentFilterGroup() + "'.");
-         m_filterGroups.setSelectedIndex(0);
-      }
-      else if (idxFilterGroups != idxCurrentGroup)
+
+      if (idxFilterGroups != idxCurrentGroup)
       {
          // Selected group different from current group
          Starter._m_logError.TraceDebug(
@@ -819,15 +779,14 @@ public class JServerTreePanel extends JPanel implements TreeSelectionListener
       }
 
       // update filter toolTip
-      setFilterToolTip(NvpnGroups.getCurrentFilterRegion().name(), NvpnGroups.getCurrentFilterGroup().name(), bObfuscateSetting, Starter.getCurrentSettingsData().getTechnology(false) + "/" + Starter.getCurrentSettingsData().getProtocol(false), isVirtual);
-
+      setFilterToolTip(NvpnGroups.getCurrentFilterRegion().name(), NvpnGroups.getCurrentFilterGroup().name(), Starter.getCurrentSettingsData().getTechnology(false) + "/" + Starter.getCurrentSettingsData().getProtocol(false));
    }
 
-   private String setFilterToolTip(String sFilterRegion, String sFilterGroup, boolean bObfuscate, String sTechnologyAndProtocol, boolean isVirtual)
+   private String setFilterToolTip(String sFilterRegion, String sFilterGroup, String sTechnologyAndProtocol)
    {
       if (false == isCreated()) return "";
 
-      String sFilterText = sFilterRegion + " & " + sFilterGroup + (Starter.isVersion5() ? (" (Obfuscate: " + String.valueOf(bObfuscate)) : "") + ") & " + sTechnologyAndProtocol + " & Virtual Locations: " + String.valueOf(isVirtual);
+      String sFilterText = sFilterRegion + " & " + sFilterGroup + " & " + sTechnologyAndProtocol;
       m_filterLabel.setToolTipText("click here to refresh the Server list. Current Filter: " + sFilterText);
 
       return sFilterText;

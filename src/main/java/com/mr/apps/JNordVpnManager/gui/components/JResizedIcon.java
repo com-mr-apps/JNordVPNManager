@@ -56,16 +56,17 @@ public class JResizedIcon extends ImageIcon
       ICON_TREE_LOCATION               ("i_TreeLocation.png"),
       ICON_TREE_SERVER                 ("i_TreeServer.png"),
       ICON_VPN_SET_KILLSWITCH          ("i_VpnSetKillswitch.png"),
-      ICON_VPN_SET_OBFUSCATE           ("i_VpnSetObfuscate.png"),
+      ICON_VPN_SET_ECH                 ("i_VpnSetEch.png"),
       ICON_VPN_SET_POSTQUANTUM         ("i_VpnSetPostQuantum.png"),
       ICON_VPN_SET_THREATPROTECTION    ("i_VpnSetThreatprotection.png"),
-      ICON_VPN_SET_VIRTUALLOCATION     ("i_VpnSetVirtualLocation.png"),
+      ICON_VPN_SET_ARP_IGNORE          ("i_VpnSetArpIgnore.png"),
       ICON_VPN_TECHNOLOGY              ("i_VpnTechnology.png"),
       ICON_WINDOW_COLLAPSE             ("i_WindowCollapse.png"),
       ICON_WINDOW_EXPAND               ("i_WindowExpand.png"),
       ICON_APP_PREF_AUTOCONNECT        ("i_AppPrefAutoConnect.png"),
       ICON_APP_PREF_AUTODISCONNECT     ("i_AppPrefAutoDisconnect.png"),
-      ICON_SETTINGS_RESET              ("i_SettingsReset.png");
+      ICON_SETTINGS_RESET              ("i_SettingsReset.png"),
+      ICON_MENU_SUPPORTER_EDITION      ("i_MenuSupporterEdition.png");
     
        private String iconName;
     
@@ -76,6 +77,14 @@ public class JResizedIcon extends ImageIcon
        public String getIcon() {
            return iconName;
        }
+
+       /**
+        * Get the path relative to the resources directory 
+       * @return the file path of the icon
+       */
+      public String getIconPath() {
+          return "icons/" + iconName;
+      }
 
        public URL getIconUrl() {
            return Starter.class.getResource("resources/icons/" + iconName);
@@ -104,7 +113,7 @@ public class JResizedIcon extends ImageIcon
 
    private static ImageIcon m_this = null;
 
-   public JResizedIcon(Image resizedImage)
+   public JResizedIcon(Image resizedImage) throws NullPointerException
    {
       super(resizedImage);
       m_this = this;
@@ -113,7 +122,7 @@ public class JResizedIcon extends ImageIcon
    /**
     * Constructor to generate a resized ImageIcon from an icon resource name.
     * <p>
-    * Icon resources are located in the <code>resources/</code> and should be of type <code>png</code>
+    * Icon resources are located under the <code>resources/</code> path and should be of type <code>png</code>
     * 
     * @param iconName
     *           is the name of the icon resource
@@ -139,7 +148,7 @@ public class JResizedIcon extends ImageIcon
     */
    private JResizedIcon(String iconName, IconSize size) throws NullPointerException
    {
-      this(Starter.class.getResource("resources/" + iconName), size.getSize(), size.getSize());
+      this(iconName, size.getSize(), size.getSize());
    }
 
    /**
@@ -214,7 +223,7 @@ public class JResizedIcon extends ImageIcon
     *           is the size [SMALL|MEDIUM|LARGE] of the icon
     * @return the resized ImageIcon
     */
-   public static ImageIcon getIcon (String iconName, IconSize size)
+   public static ImageIcon getIcon (String iconName, IconSize size) throws NullPointerException
    {
       new JResizedIcon(iconName, size);
       return m_this;

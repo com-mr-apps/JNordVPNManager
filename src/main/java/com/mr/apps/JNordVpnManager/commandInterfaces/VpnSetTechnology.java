@@ -25,7 +25,7 @@ public class VpnSetTechnology implements CommandInterface
    public static Object get()
    {
       String sTech = Starter.getCurrentSettingsData().getTechnology(false);
-      if (true == sTech.equalsIgnoreCase("OPENVPN"))
+      if (true == sTech.equalsIgnoreCase(NvpnSettingsData.SETTINGS_OPT_OPENVPN))
       {
          sTech += "_" + Starter.getCurrentSettingsData().getProtocol(false);
       }
@@ -41,18 +41,20 @@ public class VpnSetTechnology implements CommandInterface
          switch (isel)
          {
             case 0:
-                Starter.getCurrentSettingsData().setTechnology("NORDLYNX", false);
+                Starter.getCurrentSettingsData().setTechnology(NvpnSettingsData.SETTINGS_OPT_NORDLYNX, false);
+                Starter.getCurrentSettingsData().setProtocol(NvpnSettingsData.SETTINGS_OPT_UDP, false);
                break;
             case 1:
-               Starter.getCurrentSettingsData().setTechnology("NORDWHISPER", false);
+               Starter.getCurrentSettingsData().setTechnology(NvpnSettingsData.SETTINGS_OPT_NORDWHISPER, false);
+               Starter.getCurrentSettingsData().setProtocol(NvpnSettingsData.SETTINGS_OPT_WEBTUNNEL, false);
                break;
             case 2:
-               Starter.getCurrentSettingsData().setTechnology("OPENVPN", false);
-               Starter.getCurrentSettingsData().setProtocol("TCP", false);
+               Starter.getCurrentSettingsData().setTechnology(NvpnSettingsData.SETTINGS_OPT_OPENVPN, false);
+               Starter.getCurrentSettingsData().setProtocol(NvpnSettingsData.SETTINGS_OPT_TCP, false);
                break;
             case 3:
-               Starter.getCurrentSettingsData().setTechnology("OPENVPN", false);
-               Starter.getCurrentSettingsData().setProtocol("UDP", false);
+               Starter.getCurrentSettingsData().setTechnology(NvpnSettingsData.SETTINGS_OPT_OPENVPN, false);
+               Starter.getCurrentSettingsData().setProtocol(NvpnSettingsData.SETTINGS_OPT_UDP, false);
                break;
             default:
                Starter._m_logError.TraceErr("(VpnSetTechnology.execute) Internal Error: ComboBox index '" + isel + "' not supported!");

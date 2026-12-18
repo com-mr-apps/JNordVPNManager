@@ -10,6 +10,8 @@ package com.mr.apps.JNordVpnManager.gui;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Vector;
@@ -18,6 +20,7 @@ import javax.swing.Box;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
+import javax.swing.JOptionPane;
 import javax.swing.event.MenuEvent;
 import javax.swing.event.MenuListener;
 
@@ -41,12 +44,10 @@ import com.mr.apps.JNordVpnManager.nordvpn.NvpnAccountData;
 import com.mr.apps.JNordVpnManager.nordvpn.NvpnCallbacks;
 import com.mr.apps.JNordVpnManager.nordvpn.NvpnCommands;
 import com.mr.apps.JNordVpnManager.nordvpn.NvpnGroups;
-import com.mr.apps.JNordVpnManager.nordvpn.NvpnGroups.NordVPNEnumGroups;
 import com.mr.apps.JNordVpnManager.nordvpn.NvpnSettingsData;
 import com.mr.apps.JNordVpnManager.utils.UtilCallbacks;
 import com.mr.apps.JNordVpnManager.utils.UtilPrefs;
 import com.mr.apps.JNordVpnManager.utils.UtilSystem;
-import com.mr.apps.JNordVpnManager.utils.String.StringFormat;
 
 public class GuiMenuBar
 {
@@ -255,7 +256,7 @@ public class GuiMenuBar
 
       m_menuItemFavoritesServer = new JMenu("Favorite Servers");
       m_menuItemFavoritesServer.setForeground(Starter.Color_Addon);
-      m_menuItemFavoritesServer.setToolTipText("List of Favorite Servers.");
+      m_menuItemFavoritesServer.setToolTipText("Connect to Favorite Servers.");
       if (Starter.isSupporterEdition())
       {
          if (Starter.isAddOnAvailable("2026.10.1"))
@@ -270,12 +271,12 @@ public class GuiMenuBar
                {
                   JModalDialog.OKDialog("AddOn Manager",
                         "This function is available in a newer version of the AddOn library.\n" +
-                        "Please update your AddOn library to the new version.");
+                              "Please update your AddOn library to the new version.");
                }
             });
             m_menuItemFavoritesServer.add(jmiManage);
          }
-     }
+      }
       else
       {
          JMenuItem jmiManage = new JMenuItem("Manage Favorites");
@@ -456,7 +457,7 @@ public class GuiMenuBar
 
       // Menu(item) Supporter Edition
       JMenu suporterMenu = new JMenu("");
-      suporterMenu.setIcon(JResizedIcon.getIcon("icons/i_MenuSupporterEdition.png", 43, 24));
+      suporterMenu.setIcon(JResizedIcon.getIcon(JResizedIcon.IconUrls.ICON_MENU_SUPPORTER_EDITION.getIconPath(), 43, 24));
       suporterMenu.addMenuListener(new MenuListener()
       {
          @Override
@@ -521,16 +522,8 @@ public class GuiMenuBar
 
    public static void updateQuickConnectMenuButton()
    {
-      // update Quick connect command Tool tip - display actual command dependent on Group (obfuscated settings)
-      String optGroup;
-      if (Starter.isVersion5())
-      {
-         optGroup = (StringFormat.string2boolean(Starter.getCurrentSettingsData().getObfuscate(false)) || NvpnGroups.getCurrentFilterGroup().equals(NordVPNEnumGroups.Obfuscated)) ? "" : "--group " + NvpnGroups.getCurrentFilterGroup().name();
-      }
-      else
-      {
-         optGroup = "--group " + NvpnGroups.getCurrentFilterGroup().name();
-      }
+      // update Quick connect command Tool tip
+      String optGroup = "--group " + NvpnGroups.getCurrentFilterGroup().name();
       String sToolTip = "Execute: nordvpn connect " + optGroup;
       m_menuItemQuickConnect.setToolTipText(sToolTip);
       Command cmd = Command.getObject(Command.VPN_CMD_QUICKCONNECT);
@@ -617,14 +610,27 @@ public class GuiMenuBar
          if (null != loc)
          {
             m_menuItemRecentServerMenuList[i] = new JMenuItem(loc.getLabel());
-            m_menuItemRecentServerMenuList[i].setToolTipText(loc.getToolTip());
-            m_menuItemRecentServerMenuList[i].addActionListener(new java.awt.event.ActionListener()
-            {
-               public void actionPerformed(ActionEvent e)
-               {
-                  menuItemServerSelectedCB(e, m_recentServerIdList.get(nn));
+            m_menuItemRecentServerMenuList[i].setToolTipText("<html><p>" + loc.getToolTip() + "<i><br>LMB: connect to server<br>RMB: Remove server from list</i></p></html>");
+
+            m_menuItemRecentServerMenuList[i].addMouseListener(new MouseAdapter() {
+               @Override
+               public void mousePressed(MouseEvent e) {
+                  if (e.getButton() == MouseEvent.BUTTON3)
+                  {
+                     if (JModalDialog.showYesNoDialog("Remove Server from Recent List", JResizedIcon.IconUrls.ICON_CUSTOMIZE_DEL_COMMAND_BAR.getIconPath(), loc.getToolTip()) == JOptionPane.YES_OPTION)
+                     {
+                        Starter._m_logError.TraceDebug("Remove " + loc.getServerKey() + " at position " + nn + " from Recent List.");
+                        m_recentServerIdList.removeElementAt(nn);
+                        setMenuRecentServerListItems();
+                     }
+                  }
+                  else
+                  {
+                     GuiMenuBar.menuItemServerSelectedCB(null, m_recentServerIdList.get(nn));
+                  }
                }
-            });
+           });
+
             m_menuItemRecentServer.add(m_menuItemRecentServerMenuList[i]);
 
             // String for user preferences 'server@country[#host],group,technology,protocol'
@@ -712,16 +718,18 @@ public class GuiMenuBar
       Starter._m_logError.TraceDebug("Selected Recent Server: " + loc.getToolTip());
 
       // get and set additional (optional) connection data from location and set Group/Tech/Protocol
+      if (NvpnGroups.NordVPNEnumGroups.get(loc.getLegacyGroup()).equals(NvpnGroups.NordVPNEnumGroups.Obfuscated))
+      {
+         // Group Obfuscated (V5) changed in V6 to protocol NordWhisper (and we set the group to Standard VPN Servers)
+         loc.setVpnTechnology(NvpnSettingsData.SETTINGS_OPT_NORDWHISPER);
+         loc.setVpnProtocol(NvpnSettingsData.SETTINGS_OPT_WEBTUNNEL);
+         loc.setLegacyGroup(NvpnGroups.NordVPNEnumGroups.Standard_VPN_Servers.getId());
+         JModalDialog.showMessageAutoClose("NordVPN V5 to V6 Upgrade", "Obsolete 'Obfuscated' setting (V5) changed to protocol 'NordWhisper' (V6)!");
+      }
+
       Starter.getCurrentSettingsData().setTechnology(loc.getVpnTechnology(), false);
       Starter.getCurrentSettingsData().setProtocol(loc.getVpnProtocol(), false);
-      if (Starter.isVersion5() && NordVPNEnumGroups.get(loc.getLegacyGroup()).equals(NordVPNEnumGroups.Obfuscated))
-      {
-         Starter.getCurrentSettingsData().setObfuscate("enabled", false);
-      }
-      else
-      {
-         Starter.getCurrentSettingsData().setObfuscate("disabled", false);
-      }
+      NvpnGroups.setCurrentFilterGroup(NvpnGroups.NordVPNEnumGroups.get(loc.getLegacyGroup()));
       Starter.setTreeFilterGroup();
 
       NvpnCallbacks.executeConnect(loc, "NordVPN Connect", "NordVPN Connect");

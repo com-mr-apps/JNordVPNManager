@@ -30,9 +30,10 @@ public class JSettingsPanelField
    private int                                  length;
    private String                               defaultValue;
    private Object                               JPanelComponent;
+   private String                               group;
 
    // constructor
-   public JSettingsPanelField(String label, String elementType, int mnemonic, int length, String defaultValue)
+   public JSettingsPanelField(String label, String elementType, int mnemonic, int length, String defaultValue, String group)
    {
       this.label = label;
       this.elementType = elementType;
@@ -40,6 +41,12 @@ public class JSettingsPanelField
       this.length = length;
       this.defaultValue = defaultValue;
       this.JPanelComponent = null;
+      this.setGroup(group);
+   }
+
+   public JSettingsPanelField(String label, String elementType, int mnemonic, int length, String defaultValue)
+   {
+      this (label, elementType, mnemonic, length, defaultValue, null);
    }
 
    // data access methods
@@ -78,8 +85,18 @@ public class JSettingsPanelField
       JPanelComponent = jPanelComponent;
    }
 
+   public String getGroup()
+   {
+      return group;
+   }
+
+   public void setGroup(String group)
+   {
+      this.group = group;
+   }
+
    public String toString()
    {
-      return label + " Type=" + elementType + " Key=" + mnemonic + " Length=" + length + " Default=" + defaultValue + " Component=" +((JPanelComponent == null) ? "not set" : "set"); 
+      return label + " Type=" + elementType + " Key=" + mnemonic + " Length=" + length + " Default=" + defaultValue + " Component=" +((JPanelComponent == null) ? "not set" : "set" + " Group=" +((group == null) ? "null" : group));
    }
 }

@@ -50,10 +50,10 @@ public class Command implements CommandInterface
    public static final String                     VPN_CMD_QUICKCONNECT     = "VPN_CMD_QUICKCONNECT";
    public static final String                     VPN_CMD_TIMER_CONNECT    = "VPN_CMD_TIMER_CONNECT";
    public static final String                     VPN_SET_KILLSWITCH       = "VPN_SET_KILLSWITCH";
-   public static final String                     VPN_SET_OBFUSCATE        = "VPN_SET_OBFUSCATE";
+   public static final String                     VPN_SET_ECH              = "VPN_SET_ECH";
    public static final String                     VPN_SET_POSTQUANTUM      = "VPN_SET_POSTQUANTUM";
    public static final String                     VPN_SET_THREATPROTECTION = "VPN_SET_THREATPROTECTION";
-   public static final String                     VPN_SET_VIRTUALLOCATION  = "VPN_SET_VIRTUALSERVER";
+   public static final String                     VPN_SET_ARP_IGNORE       = "VPN_SET_ARP_IGNORE";
    public static final String                     APP_PREF_AUTOCONNECT     = "APP_PREF_AUTOCONNECT";
    public static final String                     APP_PREF_AUTODISCONNECT  = "APP_PREF_AUTODISCONNECT";
    public static final String                     VPN_SET_TECHNOLOGY       = "VPN_SET_TECHNOLOGY";
@@ -198,22 +198,18 @@ public class Command implements CommandInterface
             "VPN Setting for Threat Protection.",
             "VpnSetThreatprotection"));
 
-      if (true == Starter.isVersion5())
-      {
-         // MR20261021: Version 6 - Obfuscate replaced in Version 6.0 by legacy group
-         cmd = new CommandCheckBox(VPN_SET_OBFUSCATE,
-               JResizedIcon.IconUrls.ICON_VPN_SET_OBFUSCATE,
-               "VPN Setting for Obfuscation.",
-               "VpnSetObfuscate");
-         cmd.setToolTip(DISABLED_STATUS_KEY, "Obfuscated only available for technology 'OPENVPN'.");
-         addCommand(cmd);
+      cmd = new CommandCheckBox(VPN_SET_ECH,
+            JResizedIcon.IconUrls.ICON_VPN_SET_ECH,
+            "VPN Setting for Encrypted Client Hello (ECH).",
+            "VpnSetEch");
+      cmd.setToolTip(DISABLED_STATUS_KEY, "Encrypted Client Hello (ECH) only available for protocol 'NORDWHISPER'.");
+      addCommand(cmd);
 
-         // MR20261021: Version 6 - Setting removed in Version 6.0
-         addCommand(new CommandCheckBox(VPN_SET_VIRTUALLOCATION,
-               JResizedIcon.IconUrls.ICON_VPN_SET_VIRTUALLOCATION,
-               "VPN Setting for Virtual Location.",
-               "VpnSetVirtualLocation"));
-      }
+      // MR20261021: Version 6 - Setting removed in Version 6.0
+      addCommand(new CommandCheckBox(VPN_SET_ARP_IGNORE,
+            JResizedIcon.IconUrls.ICON_VPN_SET_ARP_IGNORE,
+            "VPN Setting for ARP Ignore.",
+            "VpnSetArpIgnore"));
 
       addCommand(new CommandCheckBox(APP_PREF_AUTOCONNECT,
             JResizedIcon.IconUrls.ICON_APP_PREF_AUTOCONNECT,
